@@ -441,7 +441,7 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [esphome-components-lvgl-link]: https://esphome.io/components/lvgl/
 [esphome-components-status-led-link]: https://esphome.io/components/status_led/
 [esphome-components-sx126x-link]: https://esphome.io/components/sx126x/
-[esphome-link]: https://esphome.io/
+[esphome-link]: https://esphome.io
 [espressif-esp32-s3-devkitc-link]: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/index.html
 [github-actions-link]: https://github.com/actions
 [github-apolloautomation-plt-1-link]: https://github.com/ApolloAutomation/PLT-1/blob/main/Integrations/ESPHome/PLT-1B.yaml
