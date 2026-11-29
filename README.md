@@ -1,4 +1,4 @@
-# ESPHome-Config
+# ESPHome-Config <!-- omit from toc -->
 
 ESPHome configuration templates and projects.
 
@@ -39,6 +39,8 @@ See [Release History][history] for complete release notes and older versions.
 - [Usage](#usage)
 - [Questions or Issues](#questions-or-issues)
 - [Debugging](#debugging)
+- [3rd Party Tools](#3rd-party-tools)
+- [License](#license)
 
 ## Overview
 
@@ -298,7 +300,7 @@ My deployed devices use the templates and helpers, and are documented in [DEVICE
 
 Building, flashing, and debugging a device outside the live ESPHome instance is documented in [OPERATIONS.md][operations-debugging]: VSCode setup, the devcontainer, Windows, Windows WSL, and PlatformIO. The framework and platform version notes are in [the same file][operations-framework-and-platform-versions].
 
-## 3rd Party Tools <!-- omit from toc -->
+## 3rd Party Tools
 
 The third-party tools, libraries, and actions this project depends on.
 
@@ -316,7 +318,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [ruff][ruff-link]: Python linter and formatter.
 - [uv][uv-link]: Python package and project manager.
 
-## License <!-- omit from toc -->
+## License
 
 Licensed under the MIT License. See [LICENSE][license] for details.
 
