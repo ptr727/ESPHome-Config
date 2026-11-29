@@ -305,16 +305,25 @@ Building, flashing, and debugging a device outside the live ESPHome instance is 
 The third-party tools, libraries, and actions this project depends on.
 
 - [actionlint][actionlint-link]: GitHub Actions workflow linter.
+- [Android Debug Bridge][android-debug-bridge-link]: Android device command-line tool.
+- [Bleak][bleak-link]: Bluetooth Low Energy library for Python.
 - [Clang-Format][clang-format-link]: C and C++ code formatter.
+- [Codecov][codecov-link]: Coverage reporting service.
+- [CodeRabbit][coderabbit-link]: AI code review service.
 - [cspell][cspell-link]: Spell checker.
+- [Docker][docker-link]: Container build and runtime platform.
 - [editorconfig-checker][editorconfig-checker-link]: Line-ending and whitespace linter.
-- [ESPHome][esphome-link]: Firmware builder for ESP microcontrollers.
-- [GH Release][gh-release-link]: GitHub action that creates a release.
+- [ESPHome][esphome-link]: Firmware framework for ESP microcontrollers.
 - [GitHub Actions][github-actions-link]: CI and automation runner.
+- [GitHub Copilot][github-copilot-link]: AI coding assistant and code reviewer.
 - [GitHub Dependabot][github-dependabot-link]: Dependency update bot.
-- [Markdown All in One][markdown-all-in-one-link]: Markdown editing extension.
 - [markdownlint-cli2][markdownlint-cli2-link]: Markdown linter.
 - [Nerdbank.GitVersioning][nerdbank-gitversioning-link]: Version computation from git height.
+- [pyright][pyright-link]: Static type checker for Python.
+- [pytest][pytest-link]: Test framework for Python.
+- [pytest-cov][pytest-cov-link]: Coverage plugin for pytest.
+- [PyYAML][pyyaml-link]: YAML parser for Python.
+- [Qodo][qodo-link]: AI code review service.
 - [ruff][ruff-link]: Python linter and formatter.
 - [uv][uv-link]: Python package and project manager.
 
@@ -409,15 +418,20 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [amazon-sonoff-temperature-humidity-monitoring-assistant-dp-link]: https://www.amazon.com/Sonoff-Temperature-Humidity-Monitoring-Assistant/dp/B07TF5SYGL
 [amazon-sonoff-temperature-monitoring-assistant-ds18b20-dp-link]: https://www.amazon.com/Sonoff-Temperature-Monitoring-Assistant-DS18B20/dp/B08DFQ2NP3
 [analog-max17048-link]: https://www.analog.com/en/products/max17048.html
+[android-debug-bridge-link]: https://developer.android.com/tools/adb
 [apolloautomation-products-plt-1-link]: https://apolloautomation.com/products/plt-1
 [blakadder-gl-s10-link]: https://blakadder.com/gl-s10/
+[bleak-link]: https://github.com/hbldh/bleak
 [blog-tuya-to-esphome-link]: https://blog.insanegenius.com/2020/09/10/tuya-to-tasmota-to-esphome/
 [cartft-link]: https://www.cartft.com
 [ceilsense-en-link]: https://ceilsense.nl/en/
 [clang-format-link]: https://clang.llvm.org/docs/ClangFormat.html
+[codecov-link]: https://about.codecov.io/
+[coderabbit-link]: https://www.coderabbit.ai/
 [cspell-link]: https://cspell.org
 [discord-dbwxp5r3-link]: https://discord.gg/dbwxp5R3
 [docker-hub-esphome-link]: https://hub.docker.com/r/esphome/esphome
+[docker-link]: https://www.docker.com/
 [editorconfig-checker-link]: https://github.com/editorconfig-checker/editorconfig-checker
 [efun-sh331w-link]: https://www.amazon.com/gp/product/B07DCJ7TDR
 [elecrow-thinknode-m7-link]: https://www.elecrow.com/thinknode-m7-wireless-communication-gateway-for-lorawan-powered-by-esp32-s3-and-lr1110.html
@@ -427,11 +441,11 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [esphome-components-lvgl-link]: https://esphome.io/components/lvgl/
 [esphome-components-status-led-link]: https://esphome.io/components/status_led/
 [esphome-components-sx126x-link]: https://esphome.io/components/sx126x/
-[esphome-link]: https://esphome.io
+[esphome-link]: https://esphome.io/
 [espressif-esp32-s3-devkitc-link]: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/index.html
-[gh-release-link]: https://github.com/marketplace/actions/gh-release
 [github-actions-link]: https://github.com/actions
 [github-apolloautomation-plt-1-link]: https://github.com/ApolloAutomation/PLT-1/blob/main/Integrations/ESPHome/PLT-1B.yaml
+[github-copilot-link]: https://github.com/features/copilot
 [github-dependabot-link]: https://github.com/dependabot
 [github-esphome-feature-requests-513-link]: https://github.com/esphome/feature-requests/issues/513
 [github-esphome-network-util-link]: https://github.com/esphome/esphome/blob/dev/esphome/components/network/util.h
@@ -451,11 +465,15 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [m5stack-docs-dial-link]: https://docs.m5stack.com/en/core/Dial
 [m5stack-shop-cores3-link]: https://shop.m5stack.com/products/m5stack-cores3-esp32s3-iotdevelopment-kit
 [m5stack-shop-dial-link]: https://shop.m5stack.com/products/m5stack-dial-v1-1
-[markdown-all-in-one-link]: https://marketplace.visualstudio.com/items?itemName=yzhang.markdown-all-in-one
 [markdownlint-cli2-link]: https://github.com/DavidAnson/markdownlint-cli2
 [microair-link]: https://www.microair.net
 [nerdbank-gitversioning-link]: https://github.com/dotnet/Nerdbank.GitVersioning
 [platformio-esp32-s3-devkitc-link]: https://docs.platformio.org/en/latest/boards/espressif32/esp32-s3-devkitc-1.html
+[pyright-link]: https://github.com/microsoft/pyright
+[pytest-cov-link]: https://github.com/pytest-dev/pytest-cov
+[pytest-link]: https://docs.pytest.org/
+[pyyaml-link]: https://pyyaml.org/
+[qodo-link]: https://www.qodo.ai/
 [rocketcontroller-docs-esphome-link]: https://www.rocketcontroller.com/docs/esphome
 [rocketcontroller-link]: https://www.rocketcontroller.com
 [ruff-link]: https://docs.astral.sh/ruff/
