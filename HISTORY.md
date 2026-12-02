@@ -7,7 +7,7 @@ ESPHome configuration templates and projects.
 - Version 2.5:
   - Changed the minimum ESPHome version to 2026.11.1.
   - Changed the recirculation pump and garage fan controllers to report temperature on a 0.25 C move, or within 75 seconds, instead of every 225 seconds.
-  - Changed the recirculation pump and garage fan controllers to stop heating or cooling when the control probe stops reporting for 3 minutes.
+  - Changed the recirculation pump and garage fan controllers to stop heating or cooling after 3 minutes without a published reading.
   - Changed the M5Stack CoreS3 pitch and roll to report about every 60 seconds while the board is still.
   - Fixed the EasyStart component build on ESPHome 2026.11.
 - Version 2.4:

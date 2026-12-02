@@ -24,7 +24,7 @@ What verifying a change here requires, including the part CI cannot perform. Rea
 - **The EasyStart component or the compile lint** owes a compile, since only a compile exercises that C++ and gives the lint a build to read. `test/easystart.yaml` is the example device that covers the component.
 - **Python** owes the uv workspace commands in [Python Workspace][python-workspace], and every change owes the fleet's generic linters named there.
 
-CI compiles the [`test/`][test] example devices and the top-level device configs, but against placeholder secrets it generates from [`secrets._yaml`][secrets-example]. It never reads the live `secrets.yaml`, never flashes a device, and never sees one run. So a change to a deployed device also owes `esphome config` against the live `secrets.yaml` before the install, on a route per [Running the ESPHome CLI][running-the-esphome-cli]. Always rebuild on the dashboard's current ESPHome version for a flash, since a device runs the version it was last built with. After the flash, it owes a check of the device's own behavior. It also owes a read of its log for warnings and errors, per [Logs and the API Connection Cap][api-connection-cap]. Fix each one found, or say why it stays. CI covers none of these steps.
+CI compiles the [`test/`][test] example devices and the top-level device configs, but against placeholder secrets it generates from [`secrets._yaml`][secrets-example]. It never reads the live `secrets.yaml`, never flashes a device, and never sees one run. So a change to a deployed device also owes `esphome config` against the live `secrets.yaml` before the install, on a route per [Running the ESPHome CLI][running-the-esphome-cli]. Always rebuild on the dashboard's current ESPHome version for a flash, since a device runs the version it was last built with. The OTA bridge build is the exception, and [Flashing and sdkconfig][flashing-and-sdkconfig] bounds its version. After the flash, it owes a check of the device's own behavior. It also owes a read of its log for warnings and errors, per [Logs and the API Connection Cap][api-connection-cap]. Fix each one found, or say why it stays. CI covers none of these steps.
 
 ### Config and Compile Validation
 
@@ -588,7 +588,7 @@ mkdir -p logs
 timeout 45 esphome logs <device>.yaml --device <ip> > logs/<device>.log 2>&1
 ```
 
-- **On the `uvx` route, the outer `timeout` is enough.** `timeout 25 uvx --from esphome==2026.9.1 esphome logs ...` exits 124 and leaves no `esphome logs` process behind.
+- **On the `uvx` route, the outer `timeout` is enough.** `timeout 25 uvx --from "esphome==<version>" esphome logs ...` exits 124 and leaves no `esphome logs` process behind.
 - **In the dashboard's container, the timeout goes inside it.** `timeout 45 docker exec esphome esphome logs ...` kills the `docker exec` client but **not** the `esphome logs` process inside the container. That process is orphaned and holds its slot. `docker exec esphome timeout 45 esphome logs /config/<device>.yaml --device <ip> > logs/<device>.log 2>&1` reaps the session on its own and exits 124.
 - **In a throwaway container, the timeout goes inside it too.** `docker run --rm ... ptr727/esphome-nonroot:<version> timeout 45 esphome logs ...` exits 124 and leaves no container. With `timeout` outside `docker run`, the container keeps running after the timeout expires. Find a leftover with `docker ps`, and stop it with `docker stop <container>`.
 - **A pipe that closes early on `docker exec` orphans the process the same way.** A trailing `| head -N` on `docker exec` leaves the in-container process running until its own timeout expires. Capture to a file and read the file.
@@ -764,6 +764,7 @@ On the dashboard's copy, this directory is the `/config` mount of the running `e
 [easystart]: ./easystart/
 [easystart-protocol]: ./easystart/PROTOCOL.md
 [easystart-template]: ./templates/easystart.yaml
+[flashing-and-sdkconfig]: #flashing-and-sdkconfig
 [framework-and-platform-versions]: #framework-and-platform-versions
 [garage-presence-sensor]: ./garage-presence-sensor.yaml
 [gh-cli-too-old]: #the-gh-cli-is-too-old-for-gh-pr-edit
