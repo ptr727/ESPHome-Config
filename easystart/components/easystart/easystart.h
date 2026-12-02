@@ -2,6 +2,7 @@
 // The protocol is reverse engineered, see ../../PROTOCOL.md.
 
 #include "esphome/core/component.h"
+#include "esphome/core/helpers.h"  // ESP_LOGD_HEX
 #include "esphome/core/log.h"
 #include "esphome/components/ble_client/ble_client.h"
 #include "esphome/components/binary_sensor/binary_sensor.h"
