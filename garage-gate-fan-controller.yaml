@@ -8,6 +8,12 @@ substitutions:
 packages:
   norvi: !include templates/norvi-enet-ae06-r.yaml
 
+# https://esphome.io/components/esp32
+esp32:
+  framework:
+    advanced:
+      flash_chip: generic
+
 # https://esphome.io/components/esphome
 esphome:
   on_boot:

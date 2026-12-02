@@ -22,6 +22,12 @@ packages:
       easystart_mac: !secret easystart_upstairs_mac
       easystart_label: "Upstairs"
 
+# https://esphome.io/components/esp32
+esp32:
+  framework:
+    advanced:
+      flash_chip: winbond
+
 # https://esphome.io/components/external_components
 external_components:
   - source:
