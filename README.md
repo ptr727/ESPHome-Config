@@ -19,12 +19,13 @@ ESPHome configuration templates and projects.
 
 ### Release Notes <!-- omit from toc -->
 
-**Version 2.4**:
+**Version 2.5**:
 
-- Added M5Stack CoreS3 support, with an LVGL touch screen example device.
-- Added M5Stack GC0308 camera overlay support.
-- Added M5Stack Dial support, with an LVGL and rotary encoder example device.
-- Added commit and CI linters to detect YAML and C++ compiler warnings.
+- Changed the minimum ESPHome version to 2026.11.1.
+- Changed the recirculation pump and garage fan controllers to report temperature on a 0.25 C move, or within 75 seconds.
+- Changed the recirculation pump and garage fan controllers to stop heating or cooling after 3 minutes without a published reading.
+- Changed the M5Stack CoreS3 pitch and roll to report about every 60 seconds while the board is still.
+- Fixed the EasyStart component build on ESPHome 2026.11.
 
 See [Release History][history] for complete release notes and older versions.
 
@@ -143,7 +144,7 @@ Every template also opens with an `External usage:` comment block showing how to
 Shared building-block includes, composed via `packages:` by the device templates and per-device configs:
 
 - [`api.yaml`][api] configures the API with encryption and a configurable `api_reboot_timeout`.
-- [`ota.yaml`][ota] configures ESPHome OTA with encryption, inheriting the API encryption key, and no password. A device on a password build from before ESPHome 2026.9.1 first takes a build from release `2.2.16`, made on 2026.9.1 or later. Building and uploading that bridge needs an `ota_password` secret, set to the device's existing OTA password.
+- [`ota.yaml`][ota] configures ESPHome OTA with encryption, inheriting the API encryption key, and no password. A device on a password build from before ESPHome 2026.9.1 first takes a build from release `2.2.16`, made on 2026.9.1 through 2026.10. Building and uploading that bridge needs an `ota_password` secret, set to the device's existing OTA password.
 - [`logger.yaml`][logger] configures the logger.
 - [`time.yaml`][time] configures the Home Assistant time source.
 - [`wifi.yaml`][wifi] configures managed WiFi credentials from secrets, with a configurable `wifi_reboot_timeout`.

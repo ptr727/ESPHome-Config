@@ -5,6 +5,12 @@ substitutions:
 packages:
   ceilsense: !include templates/smarthome-ceilsense.yaml
 
+# https://esphome.io/components/esp32
+esp32:
+  framework:
+    advanced:
+      flash_chip: generic
+
 # https://esphome.io/components/sensor/ld2412
 # Per-gate energy for siting work, the vendor package exposes gate 0 only.
 # Disabled by default so the 1 Hz stream stays out of the recorder until a tuning session enables it.
