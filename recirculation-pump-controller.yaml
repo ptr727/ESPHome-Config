@@ -37,7 +37,9 @@ sensor:
           send_every: 1
       - or:
           - throttle: 60s
-          - delta: 0.25
+          - delta:
+              min_value: 0.25
+              baseline: !lambda return id(recirc_temp).state;
       - timeout: 3min
   - platform: dallas_temp
     address: 0x54011455087FAA28
@@ -51,7 +53,9 @@ sensor:
           send_every: 1
       - or:
           - throttle: 60s
-          - delta: 0.25
+          - delta:
+              min_value: 0.25
+              baseline: !lambda return id(hot_temp).state;
   - platform: dallas_temp
     address: 0x5E01145529F7AA28
     name: "Cold Water Temperature"
@@ -64,7 +68,9 @@ sensor:
           send_every: 1
       - or:
           - throttle: 60s
-          - delta: 0.25
+          - delta:
+              min_value: 0.25
+              baseline: !lambda return id(cold_temp).state;
   - platform: dallas_temp
     address: 0xEC011454E099AA28
     name: "Ambient Temperature"
@@ -77,7 +83,9 @@ sensor:
           send_every: 1
       - or:
           - throttle: 60s
-          - delta: 0.25
+          - delta:
+              min_value: 0.25
+              baseline: !lambda return id(ambient_temp).state;
 
 # https://esphome.io/components/climate
 climate:

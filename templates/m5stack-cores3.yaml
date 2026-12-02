@@ -458,7 +458,9 @@ sensor:
     filters:
       - or:
           - throttle: 60s
-          - delta: 2.0
+          - delta:
+              min_value: 2.0
+              baseline: !lambda return id(pitch).state;
 
   - platform: motion
     type: roll
@@ -468,4 +470,6 @@ sensor:
     filters:
       - or:
           - throttle: 60s
-          - delta: 2.0
+          - delta:
+              min_value: 2.0
+              baseline: !lambda return id(roll).state;

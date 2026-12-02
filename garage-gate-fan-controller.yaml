@@ -43,7 +43,9 @@ sensor:
           send_every: 1
       - or:
           - throttle: 60s
-          - delta: 0.25
+          - delta:
+              min_value: 0.25
+              baseline: !lambda return id(temp).state;
       - timeout: 3min
 
   # https://esphome.io/components/sensor/pulse_counter
