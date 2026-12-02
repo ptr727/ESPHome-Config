@@ -31,6 +31,13 @@ sensor:
       - filter_out: nan
       - sliding_window_moving_average:
           window_size: 3
+          send_every: 1
+      - or:
+          - throttle: 60s
+          - delta:
+              min_value: 0.25
+              baseline: !lambda return id(temp).state;
+      - timeout: 3min
 
 # https://esphome.io/components/climate
 climate:

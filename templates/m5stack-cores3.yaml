@@ -456,7 +456,11 @@ sensor:
     id: pitch
     motion_id: board_motion
     filters:
-      - delta: 2.0
+      - or:
+          - throttle: 60s
+          - delta:
+              min_value: 2.0
+              baseline: !lambda return id(pitch).state;
 
   - platform: motion
     type: roll
@@ -464,4 +468,8 @@ sensor:
     id: roll
     motion_id: board_motion
     filters:
-      - delta: 2.0
+      - or:
+          - throttle: 60s
+          - delta:
+              min_value: 2.0
+              baseline: !lambda return id(roll).state;
