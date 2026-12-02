@@ -456,7 +456,9 @@ sensor:
     id: pitch
     motion_id: board_motion
     filters:
-      - delta: 2.0
+      - or:
+          - throttle: 60s
+          - delta: 2.0
 
   - platform: motion
     type: roll
@@ -464,4 +466,6 @@ sensor:
     id: roll
     motion_id: board_motion
     filters:
-      - delta: 2.0
+      - or:
+          - throttle: 60s
+          - delta: 2.0

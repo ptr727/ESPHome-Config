@@ -40,6 +40,10 @@ sensor:
       - filter_out: nan
       - sliding_window_moving_average:
           window_size: 3
+          send_every: 1
+      - or:
+          - throttle: 60s
+          - delta: 0.25
 
   # https://esphome.io/components/sensor/pulse_counter
   # Device class, icon, and accuracy are not inherited from main sensor, manually repeat
