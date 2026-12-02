@@ -2,8 +2,8 @@
 // The protocol is reverse engineered, see ../../PROTOCOL.md.
 
 #include "esphome/core/component.h"
+#include "esphome/core/helpers.h"  // ESP_LOGD_HEX
 #include "esphome/core/log.h"
-#include "esphome/core/helpers.h"  // format_hex_pretty
 #include "esphome/components/ble_client/ble_client.h"
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "esphome/components/sensor/sensor.h"
@@ -158,7 +158,7 @@ class EasyStart : public PollingComponent, public ble_client::BLEClientNode {
     for (uint16_t i = 0; i < len; i++)
       this->rx_buffer_.push_back(data[i]);
 
-    ESP_LOGD(TAG, "frame %u bytes, buffer=%s", len, format_hex_pretty(this->rx_buffer_).c_str());
+    ESP_LOGD_HEX(TAG, this->rx_buffer_.data(), this->rx_buffer_.size(), 64, "frame %u bytes, buffer=%s", len);
 
     if (!this->parsed_this_poll_ && this->rx_buffer_.size() >= FRAME_MIN_LEN) {
       this->parse_live_frame_();
