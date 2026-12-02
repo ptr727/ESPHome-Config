@@ -3,7 +3,6 @@
 
 #include "esphome/core/component.h"
 #include "esphome/core/log.h"
-#include "esphome/core/helpers.h"  // format_hex_pretty_to
 #include "esphome/components/ble_client/ble_client.h"
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "esphome/components/sensor/sensor.h"
@@ -158,8 +157,7 @@ class EasyStart : public PollingComponent, public ble_client::BLEClientNode {
     for (uint16_t i = 0; i < len; i++)
       this->rx_buffer_.push_back(data[i]);
 
-    char hex[format_hex_pretty_size(64)];
-    ESP_LOGD(TAG, "frame %u bytes, buffer=%s", len, format_hex_pretty_to(hex, this->rx_buffer_, '.'));
+    ESP_LOGD_HEX(TAG, this->rx_buffer_.data(), this->rx_buffer_.size(), 64, "frame %u bytes, buffer=%s", len);
 
     if (!this->parsed_this_poll_ && this->rx_buffer_.size() >= FRAME_MIN_LEN) {
       this->parse_live_frame_();
