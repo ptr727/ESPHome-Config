@@ -35,6 +35,7 @@ sensor:
       - or:
           - throttle: 60s
           - delta: 0.25
+      - timeout: 3min
 
 # https://esphome.io/components/climate
 climate:

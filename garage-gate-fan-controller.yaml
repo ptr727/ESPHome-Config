@@ -44,6 +44,7 @@ sensor:
       - or:
           - throttle: 60s
           - delta: 0.25
+      - timeout: 3min
 
   # https://esphome.io/components/sensor/pulse_counter
   # Device class, icon, and accuracy are not inherited from main sensor, manually repeat

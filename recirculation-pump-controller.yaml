@@ -38,6 +38,7 @@ sensor:
       - or:
           - throttle: 60s
           - delta: 0.25
+      - timeout: 3min
   - platform: dallas_temp
     address: 0x54011455087FAA28
     name: "Hot Water Temperature"
