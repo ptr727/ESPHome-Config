@@ -12,7 +12,11 @@
             "files.trimTrailingWhitespace": false
         },
         "[python]": {
-            "editor.defaultFormatter": "charliermarsh.ruff"
+            "editor.defaultFormatter": "charliermarsh.ruff",
+            "editor.formatOnSave": true,
+            "editor.codeActionsOnSave": {
+                "source.organizeImports": "explicit"
+            }
         },
         "terminal.integrated.defaultProfile.linux": "bash",
         "yaml.customTags": [
@@ -28,13 +32,21 @@
             "!include_dir_merge_named scalar"
         ],
         "esphome.dashboardUri": "https://esphome-web.home.insanegenius.net/",
-        "markdown.extension.toc.levels": "2..3"
+        "markdown.extension.toc.levels": "2..3",
+        "[plaintext]": {
+            "files.trimTrailingWhitespace": false
+        },
+        "files.encoding": "utf8",
+        "git.alwaysSignOff": true
     },
     "extensions": {
         "recommendations": [
             "charliermarsh.ruff",
             "davidanson.vscode-markdownlint",
+            "editorconfig.editorconfig",
             "esphome.esphome-vscode",
+            "fanaticpythoner.better-todo-tree",
+            "ms-python.mypy-type-checker",
             "ms-python.python",
             "ms-python.vscode-pylance",
             "redhat.vscode-yaml",

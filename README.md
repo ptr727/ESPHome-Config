@@ -10,7 +10,8 @@ ESPHome configuration templates and projects.
 ### Build Status <!-- omit from toc -->
 
 [![Release Build][release-build-shield]][actions-link]\
-[![Last Commit][last-commit-shield]][commits-link]
+[![Last Commit][last-commit-shield]][commits-link]\
+[![Coverage][coverage-shield]][coverage-link]
 
 ### Releases <!-- omit from toc -->
 
@@ -336,6 +337,7 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 
 <!-- Shields -->
 
+[coverage-shield]: https://img.shields.io/codecov/c/github/ptr727/ESPHome-Config/main?logo=codecov&label=Coverage
 [github-prerelease-shield]: https://img.shields.io/github/v/release/ptr727/ESPHome-Config?include_prereleases&filter=*-g*&label=pre-release
 [github-release-shield]: https://img.shields.io/github/v/release/ptr727/ESPHome-Config?label=release
 [last-commit-shield]: https://img.shields.io/github/last-commit/ptr727/ESPHome-Config?label=last%20commit
@@ -346,6 +348,7 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 
 [actions-link]: https://github.com/ptr727/ESPHome-Config/actions
 [commits-link]: https://github.com/ptr727/ESPHome-Config/commits
+[coverage-link]: https://app.codecov.io/gh/ptr727/ESPHome-Config/tree/main
 [discussions-link]: https://github.com/ptr727/ESPHome-Config/discussions
 [github-link]: https://github.com/ptr727/ESPHome-Config
 [issues-link]: https://github.com/ptr727/ESPHome-Config/issues
