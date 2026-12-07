@@ -295,7 +295,7 @@ My deployed devices use the templates and helpers, and are documented in [DEVICE
 ## Questions or Issues
 
 - For general ESPHome support visit the [ESPHome Discord `#general-support`][discord-dbwxp5r3-link].
-- Open an [issue][issues-link] with a question, or if you believe there is a bug in a [template][templates] or one of my projects.
+- Only file an [issue][issues-link] if you believe there is a bug in a [template][templates] or one of my projects.
 
 ## Debugging
 
