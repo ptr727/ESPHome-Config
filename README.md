@@ -295,7 +295,6 @@ My deployed devices use the templates and helpers, and are documented in [DEVICE
 ## Questions or Issues
 
 - For general ESPHome support visit the [ESPHome Discord `#general-support`][discord-dbwxp5r3-link].
-- Ask a question or start a conversation in [Discussions][discussions-link].
 - Only file an [issue][issues-link] if you believe there is a bug in a [template][templates] or one of my projects.
 
 ## Debugging
@@ -349,7 +348,6 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [actions-link]: https://github.com/ptr727/ESPHome-Config/actions
 [commits-link]: https://github.com/ptr727/ESPHome-Config/commits
 [coverage-link]: https://app.codecov.io/gh/ptr727/ESPHome-Config/tree/main
-[discussions-link]: https://github.com/ptr727/ESPHome-Config/discussions
 [github-link]: https://github.com/ptr727/ESPHome-Config
 [issues-link]: https://github.com/ptr727/ESPHome-Config/issues
 [releases-link]: https://github.com/ptr727/ESPHome-Config/releases
