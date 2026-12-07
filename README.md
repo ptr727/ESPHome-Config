@@ -347,7 +347,6 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 
 [actions-link]: https://github.com/ptr727/ESPHome-Config/actions
 [commits-link]: https://github.com/ptr727/ESPHome-Config/commits
-[coverage-link]: https://app.codecov.io/gh/ptr727/ESPHome-Config/tree/main
 [github-link]: https://github.com/ptr727/ESPHome-Config
 [issues-link]: https://github.com/ptr727/ESPHome-Config/issues
 [releases-link]: https://github.com/ptr727/ESPHome-Config/releases
@@ -430,6 +429,7 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [clang-format-link]: https://clang.llvm.org/docs/ClangFormat.html
 [codecov-link]: https://about.codecov.io/
 [coderabbit-link]: https://www.coderabbit.ai/
+[coverage-link]: https://app.codecov.io/gh/ptr727/ESPHome-Config/tree/main
 [cspell-link]: https://cspell.org
 [discord-dbwxp5r3-link]: https://discord.gg/dbwxp5R3
 [docker-hub-esphome-link]: https://hub.docker.com/r/esphome/esphome
