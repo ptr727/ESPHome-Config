@@ -330,7 +330,7 @@ Every repo's GitHub repository details (the About panel) follow a fixed conventi
 
 ## Repository Layout
 
-- [`AGENTS.md`](./AGENTS.md), the agent entry point, carrying the bootstrap, the context and delegation rules, and the map to the sections below, and [`CLAUDE.md`](./CLAUDE.md), which does nothing but import it, since Claude Code reads that name and not `AGENTS.md`.
+- [`AGENTS.md`](./AGENTS.md), the agent entry point, carrying the bootstrap, the context and delegation rules, and the map to the sections below.
 - [`GOVERNANCE.md`](./GOVERNANCE.md), [`CODESTYLE.md`](./CODESTYLE.md), [`WORKFLOW.md`](./WORKFLOW.md), [`AUDIT.md`](./AUDIT.md), the governance and audit docs, where this file is the cross-cutting-rules authority.
 - [`OPERATIONS.md`](./OPERATIONS.md), the ESPHome operational authority: reaching the CLI, validating and flashing, the template and vendor-firmware patterns, and the tooling hazards. Read it before editing any YAML under this tree.
 - [`README.md`](./README.md) and [`DEVICES.md`](./DEVICES.md), the human-facing docs rather than governance. `README.md` is the template catalog written for anyone reusing one, and `DEVICES.md` the maintainer's deployed fleet and its maintenance state.
