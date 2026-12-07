@@ -10,7 +10,8 @@ ESPHome configuration templates and projects.
 ### Build Status <!-- omit from toc -->
 
 [![Release Build][release-build-shield]][actions-link]\
-[![Last Commit][last-commit-shield]][commits-link]
+[![Last Commit][last-commit-shield]][commits-link]\
+[![Coverage][coverage-shield]][coverage-link]
 
 ### Releases <!-- omit from toc -->
 
@@ -294,7 +295,6 @@ My deployed devices use the templates and helpers, and are documented in [DEVICE
 ## Questions or Issues
 
 - For general ESPHome support visit the [ESPHome Discord `#general-support`][discord-dbwxp5r3-link].
-- Ask a question or start a conversation in [Discussions][discussions-link].
 - Only file an [issue][issues-link] if you believe there is a bug in a [template][templates] or one of my projects.
 
 ## Debugging
@@ -336,6 +336,7 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 
 <!-- Shields -->
 
+[coverage-shield]: https://img.shields.io/codecov/c/github/ptr727/ESPHome-Config/main?logo=codecov&label=Coverage
 [github-prerelease-shield]: https://img.shields.io/github/v/release/ptr727/ESPHome-Config?include_prereleases&filter=*-g*&label=pre-release
 [github-release-shield]: https://img.shields.io/github/v/release/ptr727/ESPHome-Config?label=release
 [last-commit-shield]: https://img.shields.io/github/last-commit/ptr727/ESPHome-Config?label=last%20commit
@@ -346,7 +347,6 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 
 [actions-link]: https://github.com/ptr727/ESPHome-Config/actions
 [commits-link]: https://github.com/ptr727/ESPHome-Config/commits
-[discussions-link]: https://github.com/ptr727/ESPHome-Config/discussions
 [github-link]: https://github.com/ptr727/ESPHome-Config
 [issues-link]: https://github.com/ptr727/ESPHome-Config/issues
 [releases-link]: https://github.com/ptr727/ESPHome-Config/releases
@@ -429,6 +429,7 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [clang-format-link]: https://clang.llvm.org/docs/ClangFormat.html
 [codecov-link]: https://about.codecov.io/
 [coderabbit-link]: https://www.coderabbit.ai/
+[coverage-link]: https://app.codecov.io/gh/ptr727/ESPHome-Config/tree/main
 [cspell-link]: https://cspell.org
 [discord-dbwxp5r3-link]: https://discord.gg/dbwxp5R3
 [docker-hub-esphome-link]: https://hub.docker.com/r/esphome/esphome
