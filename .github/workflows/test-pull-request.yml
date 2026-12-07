@@ -33,7 +33,7 @@ jobs:
 
   validate:
     name: Validate sources job
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@90ebc68cd1b7cdee4b2e8db46c5719dd923d29a0 # 2.0.1652
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@8cd5eeff0b747563ff1d1a9f53d52e6132b75293 # 2.0.1685
     permissions:
       contents: read
     with:
@@ -59,6 +59,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Filter changed paths step
         id: filter
@@ -145,6 +146,8 @@ jobs:
 
       - name: Checkout code step
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Templates resolve !secret via templates/secrets.yaml, which re-exports the root secrets.yaml.
       # The secrets._yaml file supplies the key names.

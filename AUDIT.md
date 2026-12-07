@@ -1,73 +1,31 @@
 # AUDIT.md
 
-How this repository audits itself against its committed baseline and reports drift. This is the
-repo-scoped adaptation of the fleet-wide AUDIT.md kept at the fleet hub, and the hub's fleet-wide
-audit remains authoritative. The ground truth is the hub's own committed `repo-config/` payloads
-and `spec/secrets.json` (this repo carries no local copy of either), and the prose authorities are
-[`AGENTS.md`][agents], [`GOVERNANCE.md`][governance], [`CODESTYLE.md`][codestyle], and
-[`WORKFLOW.md`][workflow].
+How this repository audits itself against its committed baseline and reports drift. General settings, rulesets, and secret names are hub-hosted ground truth in `repo-config/` and `spec/secrets.json`. They are checked from a hub checkout rather than carried here, per [GOVERNANCE.md "Hub-Hosted Tooling"][governance-hub-hosted-tooling]. The prose authorities are [`GOVERNANCE.md`][governance], [`CODESTYLE.md`][codestyle], and [`WORKFLOW.md`][workflow].
 
-The audit is read-only: it diffs live state against the committed baseline and reports findings,
-and it never applies changes. The verdict vocabulary is [`WORKFLOW.md`][workflow]'s: **operational
-/ not operational**, **N/A**, **defect**, and the applicable/absent rule.
+The audit is read-only. It diffs live state against the committed baseline and reports findings, and it never applies changes. The verdict vocabulary is [`WORKFLOW.md`][workflow]'s: **operational / not operational**, **N/A**, **defect**, and the applicable/absent rule.
 
 ## Scope
 
-This is an operational (live-config) repo: `main` and `develop` rulesets, general repository
-settings, and secret names. Publish mechanisms are N/A, see
-[GOVERNANCE.md "Branching Model"][governance-branching-model] for the model this baseline encodes.
-This repo's Python analyzers and coverage still apply, through its validation workflow and the
-hub's audit.
+This is an `operational`-model repository. The self-audit covers the `main` and `develop` rulesets, general repository settings, and secret names. Code-project conformance is the job of CI, not of this self-audit. See [GOVERNANCE.md "Branching Model"][governance-branching-model] for the model this baseline encodes.
 
 ## General Settings and Rulesets
 
-This repo carries no local `repo-config/` directory: the hub hosts the settings and ruleset
-payloads it is checked against, so both are validated from a hub checkout rather than diffed
-locally. Run, from a checkout of `ptr727/ProjectTemplate` at `main`:
+Fetch the hub and check out `main`. Check out `develop` instead while this repository's registry entry has not yet reached `main`. Run `repo-config/configure.sh check "ptr727/ESPHome-Config" "operational"` from that checkout. The command checks what `repo-config/configure.sh apply` writes, and the deployment environments the registry declares. It reports each ruleset's `bypass_actors` without asserting them, since who may bypass a ruleset is a human decision no payload declares. The token needs project access as well as admin on the repository, since the command reads the fleet project link through GraphQL.
 
-```sh
-repo-config/configure.sh check ptr727/ESPHome-Config operational
-```
-
-This asserts the live repository settings against the hub's `settings.json`, the fleet label
-set against the hub's `labels.json`, and each of the `main` and `develop` rulesets against the
-hub's `main.json` and `operational/develop.json`, exiting non-zero on drift. It also asserts
-the deployment environments the registry entry declares, and this repo declares none, so
-nothing is asserted there and the live list is only read. A missing ruleset or a divergent
-payload is a **defect**. The result must also be exactly two rulesets named `develop` and
-`main`. `configure.sh check` only warns on a duplicate expected name and does not enumerate a
-stray one. So confirm a duplicate or stray ruleset by running
-`uv run --no-project --script spec/audit.py ESPHome-Config` from the same hub checkout. That run
-reports both as a **drift finding**.
+The result must be exactly two rulesets named `develop` and `main`. A missing ruleset or a divergent payload is a **defect**, and a duplicate or stray ruleset is a **drift finding**.
 
 ## Secrets
 
-This repo carries no local `spec/secrets.json` either, for the same reason. The required and
-forbidden name lists resolve centrally from the registry entry (`publish[]`, `types[]`, and its
-own `requiredSecrets[]`). A per-repo copy could only restate the hub's own computation or drift
-from it. This repo declares
-`requiredSecrets: ["CODECOV_TOKEN"]` and
-`publish: [{ "target": "github-release", "mechanism": "none" }]` in the hub's registry, which
-resolves to `CODECOV_TOKEN` on top of the fleet baseline. Confirm it from a hub checkout at
-`main`:
-
-```sh
-uv run --no-project --script spec/audit.py ESPHome-Config
-```
+From the same hub checkout, run `uv run --no-project --script spec/audit.py "ESPHome-Config"` and read its secret findings. It resolves the required set from the hub's `spec/secrets.json` plus this repository's registry entry. It confirms each required name exists in the stores its mechanism claims, by name only and never by value. `repo-config/configure.sh check "ptr727/ESPHome-Config" "operational"` asserts the same names per store. `repo-config/configure.sh apply "ptr727/ESPHome-Config" "operational"` writes each one from the host's `~/.secrets/` directory.
 
 ## Verdict and Follow-Up
 
-A missing required item or a divergent payload is a **defect** (not operational), and an
-equivalent outcome in a non-standard form is a **drift finding**. N/A items are excluded, never
-counted as failures. Surface findings as repository issues, and fixes land as direct signed
-commits to `develop` per [GOVERNANCE.md "Branching Model"][governance-branching-model]. To
-re-apply the whole baseline, run the hub-hosted `configure.sh apply` from a hub checkout, naming
-this repository and its model.
+A missing required item or a divergent payload is a **defect** (not operational). An equivalent outcome in a non-standard form is a **drift finding**. N/A items are excluded, never counted as failures. Surface findings as repository issues, each naming the hub commit its run read.
 
 <!-- Repo -->
 
-[agents]: ./AGENTS.md
 [codestyle]: ./CODESTYLE.md
 [governance]: ./GOVERNANCE.md
 [governance-branching-model]: ./GOVERNANCE.md#branching-model
+[governance-hub-hosted-tooling]: ./GOVERNANCE.md#hub-hosted-tooling
 [workflow]: ./WORKFLOW.md
