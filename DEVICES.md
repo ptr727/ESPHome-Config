@@ -41,22 +41,6 @@ Each per-device config lives in the repository root, one per physical device. Ea
 - [`recirculation-pump-controller.yaml`][recirculation-pump-controller] uses the [Sonoff TH10 template][sonoff-th10] to control the whole home hot water recirculation pump using temperature probes on an interval / duration schedule.
 - See blog [post][blog-recirculation-pump-link] for project details.
 
-## Maintenance
-
-Work the fleet is carrying, tracked here rather than as issues because none of it is a defect.
-
-### Pending USB Reflash
-
-One device still runs a bootloader older than ESP-IDF 5.2. OTA writes the app partition and never the bootloader, so only a serial flash clears it. Until then it logs `Bootloader too old for OTA rollback and SRAM1 as IRAM (+40KB)` at every boot, has no OTA rollback, and cannot use the extra 40KB of IRAM. Setting `sram1_as_iram` before the reflash hard bricks the device, so that option waits. The mechanism is documented in [OPERATIONS.md][operations-bootloader-age-and-usb-flashing].
-
-Nothing here is urgent. The device works, and the cost is access rather than risk.
-
-| Device | Access needed |
-|---|---|
-| [`garage-gate-fan-controller.yaml`][garage-gate-fan-controller] | Mounted in an enclosure |
-
-Of the remaining ESP32 devices, the [garage presence sensor][garage-presence-sensor], the [HVAC compressor sensor][hvac-compressor-sensor], the [garage door controller][garage-door-controller], and both Bluetooth proxies report a current bootloader. The proxies and the garage door controller were flashed over USB. The ESP8266 devices are unaffected.
-
 <!-- Repo -->
 
 [easystart-template]: ./templates/easystart.yaml
@@ -68,7 +52,6 @@ Of the remaining ESP32 devices, the [garage presence sensor][garage-presence-sen
 [konnected-blaq]: ./templates/konnected-blaq.yaml
 [norvi-enet-ae06-r]: ./templates/norvi-enet-ae06-r.yaml
 [office-bluetooth-proxy]: ./office-bluetooth-proxy.yaml
-[operations-bootloader-age-and-usb-flashing]: ./OPERATIONS.md#bootloader-age-and-usb-flashing
 [operations-ld2412-siting-and-tuning]: ./OPERATIONS.md#ld2412-siting-and-tuning
 [pantry-bluetooth-proxy]: ./pantry-bluetooth-proxy.yaml
 [recirculation-pump-controller]: ./recirculation-pump-controller.yaml

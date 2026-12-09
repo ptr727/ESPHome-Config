@@ -13,6 +13,7 @@ esp32:
   framework:
     advanced:
       flash_chip: generic
+      sram1_as_iram: true
 
 # https://esphome.io/components/esphome
 esphome:
@@ -164,9 +165,11 @@ climate:
 
 # https://esphome.io/components/font
 font:
-  - file: "gfonts://Roboto"
+  # Bold draws 2 px strokes where regular draws 1 px, which is what makes the OLED legible.
+  # 16 is the largest size where "IP: 192.168.1.xxx" still fits the 128 px width.
+  - file: "gfonts://Roboto@bold"
     id: font_line
-    size: 14
+    size: 16
 
 # https://esphome.io/components/display/ssd1306
 display:
