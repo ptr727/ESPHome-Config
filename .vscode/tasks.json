@@ -100,6 +100,7 @@
         },
         // Python group.
         // The root pyproject.toml is a uv workspace holding every Python project in the repo, so each task runs once at the workspace root.
+        // Each ruff task skips the root hub_fetch_run.py, a hub copy the repository does not lint, per the hub's pre-commit snippet.
         // Sequencing uses dependsOn rather than shell chaining.
         {
             "label": "Ruff Format",
@@ -108,7 +109,10 @@
             "args": [
                 "run",
                 "ruff",
-                "format"
+                "format",
+                "--extend-exclude",
+                "./hub_fetch_run.py",
+                "--force-exclude"
             ],
             "problemMatcher": [],
             "presentation": {
@@ -123,7 +127,10 @@
             "args": [
                 "run",
                 "ruff",
-                "check"
+                "check",
+                "--extend-exclude",
+                "./hub_fetch_run.py",
+                "--force-exclude"
             ],
             "problemMatcher": [],
             "presentation": {
@@ -252,6 +259,30 @@
                 "clear": false
             }
         },
+        // The prose and EOL gates run through hub_fetch_run.py, which fetches each fresh from the hub's main branch.
+        // The pre-commit hook runs the prose gate over the staged paths, and Lint: Prose runs it over the whole tree.
+        {
+            "label": "Lint: Prose",
+            "type": "process",
+            "command": "uv",
+            "args": [ "run", "--no-project", "python", "${workspaceFolder}/hub_fetch_run.py", ".github/actions/prose-gate/prose_lint.py", "." ],
+            "problemMatcher": [],
+            "presentation": {
+                "showReuseMessage": false,
+                "clear": false
+            }
+        },
+        {
+            "label": "Lint: EOL",
+            "type": "process",
+            "command": "uv",
+            "args": [ "run", "--no-project", "python", "${workspaceFolder}/hub_fetch_run.py", ".github/actions/repo-gate/repo_gate.py", "--check", "eol" ],
+            "problemMatcher": [],
+            "presentation": {
+                "showReuseMessage": false,
+                "clear": false
+            }
+        },
         {
             "label": "Lint: All",
             "dependsOrder": "sequence",
@@ -260,7 +291,9 @@
                 "Lint: Workflows",
                 "Lint: Markdown",
                 "Lint: Spelling",
-                "Lint: C++"
+                "Lint: C++",
+                "Lint: EOL",
+                "Lint: Prose"
             ],
             "problemMatcher": []
         }
