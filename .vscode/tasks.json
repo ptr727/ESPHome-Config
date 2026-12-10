@@ -191,7 +191,8 @@
                 "clear": false
             }
         },
-        // Lint group - run on demand via Docker (--pull=always forces each to re-pull the current :latest).
+        // Lint group - run on demand.
+        // The Docker tasks pass --pull=always, which forces each to re-pull the current :latest.
         // Mirrors the CI lint gate.
         // Broad live spell-checking is the cspell extension's job.
         {
