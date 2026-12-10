@@ -123,11 +123,15 @@ All Python is one uv workspace rooted at the repository root, laid out in `CODES
 
 ```shell
 uv sync
-uv run ruff check
-uv run ruff format --check
+uv run ruff check --extend-exclude ./hub_fetch_run.py --force-exclude
+uv run ruff format --check --extend-exclude ./hub_fetch_run.py --force-exclude
 uv run pyright
 uv run pytest
 ```
+
+Both ruff calls skip the root `hub_fetch_run.py`, a hub copy this repository carries unchanged and does not lint, as CI does.
+
+The pre-commit hook in `.pre-commit-config.yaml` runs the same ruff and pyright checks before each commit. It also runs the hub's prose gate over the staged paths, and its EOL check. Enable it once per host with `uv tool install pre-commit`. Then run `pre-commit install` once at the root of each clone, the live checkout included. Until a clone does, CI is the only gate.
 
 The generic linters (editorconfig-checker, actionlint, markdownlint, and cspell) are the fleet set. Their invocations are in `GOVERNANCE.md` "Running the Linters Locally (Known-Working Invocations)", a hub-only section read in a hub checkout rather than carried here. ESPHome config and compile validation is separate, covered above.
 
