@@ -33,7 +33,7 @@ jobs:
 
   validate:
     name: Validate sources job
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@8cd5eeff0b747563ff1d1a9f53d52e6132b75293 # 2.0.1685
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@5020c1638fdbc45d6e3f5f6d0649492304144d60 # 2.0.1711
     permissions:
       contents: read
     with:
@@ -85,8 +85,9 @@ jobs:
           WORKFLOW='\.github/workflows/test-pull-request\.yml$'
           # The test/ tree hosts the example devices, and test/easystart.yaml compiles easystart/components.
           # A top-level YAML is a deployed device config, compiled alongside the example devices.
+          # A dot-named top-level YAML is tool config rather than a device config, so it triggers no compile, matching the matrix glob below.
           # The compile lint runs in the same legs, so a change to it reruns them too.
-          if grep -qE "^(templates/|test/|easystart/components/|tools/compile-lint/|[^/]+\.yaml$|$WORKFLOW)" <<<"$DIFF"; then
+          if grep -qE "^(templates/|test/|easystart/components/|tools/compile-lint/|[^/.][^/]*\.yaml$|$WORKFLOW)" <<<"$DIFF"; then
             echo "template-test=true" >> "$GITHUB_OUTPUT"
           else
             echo "template-test=false" >> "$GITHUB_OUTPUT"

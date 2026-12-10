@@ -1,0 +1,44 @@
+# Reference pre-commit (pre-commit.com) config for a fleet repo that keeps no .NET tool manifest declaring Husky.Net, or one that prefers this runner.
+# Husky.Net is a dotnet tool, so the discriminator is the toolchain rather than the repo's languages.
+# Drop the ruff and type-check hooks in a repo with no Python, keeping the two doc gates every repo owes.
+# Kept in the repo root alongside hub_fetch_run.py.
+# Adapt the type-check hook to match this repo's own CI checker (pyright or mypy, per python-codestyle).
+# Install and enable with `uv tool install pre-commit` once, then `pre-commit install`.
+# The hub snippet runs the type checker and ruff hooks via uvx, native tooling, no Docker.
+# This repo is on the build profile, so its entries run `uv run <tool>` at the versions uv.lock pins, matching CI.
+# A repo on the build profile with a uv.lock may swap an entry for `uv run <tool>` to pin its own project version instead.
+# Every ruff entry, swapped or not, keeps `--extend-exclude ./hub_fetch_run.py --force-exclude`, per the README.
+# A pip-form repo whose root the validator's `python-directories` input declares may swap an entry for `.venv/bin/python -m <tool>` where its requirements install that tool, matching CI.
+# Run that way, pyright also takes `--pythonpath .venv/bin/python`.
+# On Windows each of those interpreter paths is `.venv\Scripts\python.exe` instead.
+# The prose/EOL hooks fetch their scripts fresh from ptr727/ProjectTemplate's `main` branch via hub_fetch_run.py, rather than vendoring or pinning a copy.
+# See that file's docstring for why.
+# A fetch failure fails the commit, and it never silently skips the gate.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format --check
+        entry: uv run ruff format --check --extend-exclude ./hub_fetch_run.py --force-exclude
+        language: system
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --extend-exclude ./hub_fetch_run.py --force-exclude
+        language: system
+        pass_filenames: false
+      - id: type-check
+        name: pyright
+        entry: uv run pyright
+        language: system
+        pass_filenames: false
+      - id: prose-gate
+        name: prose/comment-style gate (diff-scoped, fetched fresh from ProjectTemplate@main)
+        entry: uv run --no-project python hub_fetch_run.py .github/actions/prose-gate/prose_lint.py --skip-generated --diff-commit --
+        language: system
+        require_serial: true
+      - id: eol-gate
+        name: line-ending consistency gate (fetched fresh from ProjectTemplate@main)
+        entry: uv run --no-project python hub_fetch_run.py .github/actions/repo-gate/repo_gate.py --check eol
+        language: system
+        pass_filenames: false
