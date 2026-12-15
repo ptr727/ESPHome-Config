@@ -28,7 +28,7 @@ jobs:
   plan:
     name: Plan release job
     needs: [assert-dispatch-ref]
-    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@5020c1638fdbc45d6e3f5f6d0649492304144d60 # 2.0.1711
+    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@a81ec78396d1678745e20bc205070380c48c6c5e # 2.0.1729
     with:
       event_name: ${{ github.event_name }}
       actor: ${{ github.actor }}
@@ -38,7 +38,7 @@ jobs:
     name: Validate sources job
     needs: [plan]
     if: ${{ needs.plan.outputs.publish == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@5020c1638fdbc45d6e3f5f6d0649492304144d60 # 2.0.1711
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@a81ec78396d1678745e20bc205070380c48c6c5e # 2.0.1729
     permissions:
       contents: read
     secrets:
@@ -48,7 +48,7 @@ jobs:
     name: Publish project release job
     needs: [plan, validate]
     if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@5020c1638fdbc45d6e3f5f6d0649492304144d60 # 2.0.1711
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@a81ec78396d1678745e20bc205070380c48c6c5e # 2.0.1729
     permissions:
       contents: write
       actions: write
