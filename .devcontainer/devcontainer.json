@@ -25,5 +25,20 @@
 	// Mount /cache and /config in same parent directory
 	"mounts": [
 		"source=${localWorkspaceFolder}/../cache,target=/cache,type=bind,consistency=cached"
-	]
+	],
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"charliermarsh.ruff",
+				"davidanson.vscode-markdownlint",
+				"editorconfig.editorconfig",
+				"fanaticpythoner.better-todo-tree",
+				"ms-python.mypy-type-checker",
+				"ms-python.python",
+				"ms-python.vscode-pylance",
+				"streetsidesoftware.code-spell-checker",
+				"yzhang.markdown-all-in-one"
+			]
+		}
+	}
 }
