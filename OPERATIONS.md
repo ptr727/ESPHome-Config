@@ -131,9 +131,9 @@ uv run pytest
 
 Both ruff calls skip the root `hub_fetch_run.py`, a hub copy this repository carries unchanged and does not lint, as CI does.
 
-The pre-commit hook in `.pre-commit-config.yaml` runs the same ruff and pyright checks before each commit. It also runs the hub's prose gate over the staged paths, and its EOL check. Enable it once per host with `uv tool install pre-commit`. Then run `pre-commit install` once at the root of each clone, the live checkout included. Until a clone does, CI is the only gate.
+The pre-commit hook in `.pre-commit-config.yaml` runs the same ruff checks before each commit, and runs pyright once each for Linux, macOS, and Windows. CI runs pyright once, for its Linux runner's platform. The hook also runs the hub's prose gate over the staged paths, and the hub's EOL configuration check. Install pre-commit once per host with `uv tool install pre-commit`. Then run `python3 hub_fetch_run.py scripts/enable_hooks.py` once at the root of each clone, the live checkout included. Until a clone does, CI is the only gate.
 
-The generic linters (editorconfig-checker, actionlint, markdownlint, and cspell) are the fleet set. Their invocations are in `GOVERNANCE.md` "Running the Linters Locally (Known-Working Invocations)", a hub-only section read in a hub checkout rather than carried here. ESPHome config and compile validation is separate, covered above.
+The generic linters (editorconfig-checker, actionlint, markdownlint, cspell, ShellCheck, and shfmt) are the fleet set. Their invocations are in `GOVERNANCE.md` "Running the Linters Locally (Known-Working Invocations)", a hub-only section read in a hub checkout rather than carried here. ESPHome config and compile validation is separate, covered above.
 
 ## Configuration Layout
 
@@ -712,7 +712,11 @@ Sharp edges in the tooling around this repository, each one learned by tripping 
   repo_root="$(git rev-parse --show-toplevel)"
   lint_root="$(mktemp -d -t esphome-lint.XXXXXX)"
   trap 'rm -rf "$lint_root"' EXIT
-  git -C "$repo_root" ls-files --cached --others --exclude-standard -z | tar -C "$repo_root" --null -T - -cf - | tar -xf - -C "$lint_root"
+  git -C "$repo_root" ls-files --cached --others --exclude-standard -z |
+    while IFS= read -r -d '' path; do
+      if [ -e "$repo_root/$path" ] || [ -L "$repo_root/$path" ]; then printf '%s\0' "$path"; fi
+    done |
+    tar -C "$repo_root" --null --no-recursion -T - -cf - | tar -xf - -C "$lint_root"
   docker run --rm --network=none --user "$(id -u):$(id -g)" -v "$lint_root":/workdir:ro --workdir /workdir <lint-image> <arguments>
   ```
 
