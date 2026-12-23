@@ -326,6 +326,8 @@ The third-party tools, libraries, and actions this project depends on.
 - [PyYAML][pyyaml-link]: YAML parser for Python.
 - [Qodo][qodo-link]: AI code review service.
 - [ruff][ruff-link]: Python linter and formatter.
+- [ShellCheck][shellcheck-link]: Shell script linter.
+- [shfmt][shfmt-link]: Shell script formatter.
 - [uv][uv-link]: Python package and project manager.
 
 ## License
@@ -482,6 +484,8 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [sensoper-link]: https://sensoper.com/
 [sensoper-shop-link]: https://sensoper.com/shop
 [sensoper-shop-sc-en-i6-ro4-link]: https://sensoper.com/shop/sc-en-i6-ro4/
+[shellcheck-link]: https://www.shellcheck.net/
+[shfmt-link]: https://github.com/mvdan/sh
 [shop-link]: https://shop.norvi.lk
 [shop-products-norvi-enet-ae06-r-link]: https://shop.norvi.lk/products/norvi-enet-ae06-r
 [tasmota-sonoff-s31-link]: https://tasmota.github.io/docs/devices/Sonoff-S31/
