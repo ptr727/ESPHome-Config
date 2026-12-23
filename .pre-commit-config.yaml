@@ -3,8 +3,9 @@
 # Drop the ruff and type-check hooks in a repo with no Python, keeping the two doc gates every repo owes.
 # Kept in the repo root alongside hub_fetch_run.py.
 # Adapt the type-check hook to match this repo's own CI checker (pyright or mypy, per python-codestyle).
-# Install and enable with `uv tool install pre-commit` once, then `pre-commit install`.
-# The hub snippet runs the type checker and ruff hooks via uvx, native tooling, no Docker.
+# Install it with `uv tool install pre-commit` once per host.
+# Enable it once per clone with `python3 hub_fetch_run.py scripts/enable_hooks.py`.
+# The type checker and ruff hooks run natively, with no Docker.
 # This repo is on the build profile, so its entries run `uv run <tool>` at the versions uv.lock pins, matching CI.
 # A repo on the build profile with a uv.lock may swap an entry for `uv run <tool>` to pin its own project version instead.
 # Every ruff entry, swapped or not, keeps `--extend-exclude ./hub_fetch_run.py --force-exclude`, per the README.

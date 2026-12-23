@@ -191,15 +191,15 @@
                 "clear": false
             }
         },
-        // Lint group - run on demand.
-        // The Docker tasks pass --pull=always, which forces each to re-pull the current :latest.
-        // Mirrors the CI lint gate.
+        // Lint group, run on demand.
+        // The EditorConfig, Workflows, Markdown, Spelling, ShellCheck, and shfmt tasks go through the hub's scripts/docker_lint.py, fetched by hub_fetch_run.py.
+        // Each container therefore sees a read-only snapshot of the tracked and unignored files, with no network.
         // Broad live spell-checking is the cspell extension's job.
         {
             "label": "Lint: EditorConfig",
             "type": "process",
-            "command": "docker",
-            "args": [ "run", "--rm", "--pull=always", "-v", "${workspaceFolder}:/check", "-w", "/check", "mstruebing/editorconfig-checker:latest" ],
+            "command": "uv",
+            "args": [ "run", "--no-project", "python", "${workspaceFolder}/hub_fetch_run.py", "scripts/docker_lint.py", "--linter", "editorconfig-checker" ],
             "problemMatcher": [],
             "presentation": {
                 "showReuseMessage": false,
@@ -209,8 +209,8 @@
         {
             "label": "Lint: Workflows",
             "type": "process",
-            "command": "docker",
-            "args": [ "run", "--rm", "--pull=always", "-v", "${workspaceFolder}:/repo", "-w", "/repo", "rhysd/actionlint:latest", "-color" ],
+            "command": "uv",
+            "args": [ "run", "--no-project", "python", "${workspaceFolder}/hub_fetch_run.py", "scripts/docker_lint.py", "--linter", "actionlint" ],
             "problemMatcher": [],
             "presentation": {
                 "showReuseMessage": false,
@@ -220,8 +220,8 @@
         {
             "label": "Lint: Markdown",
             "type": "process",
-            "command": "docker",
-            "args": [ "run", "--rm", "--pull=always", "-v", "${workspaceFolder}:/workdir", "-w", "/workdir", "davidanson/markdownlint-cli2:latest", "**/*.md" ],
+            "command": "uv",
+            "args": [ "run", "--no-project", "python", "${workspaceFolder}/hub_fetch_run.py", "scripts/docker_lint.py", "--linter", "markdownlint" ],
             "problemMatcher": [],
             "presentation": {
                 "showReuseMessage": false,
@@ -229,13 +229,56 @@
             }
         },
         {
-            // Matches CI today, which enforces README.md and HISTORY.md through the hub's validate-task.yml.
+            "label": "Lint: Spelling Fleet Set",
+            "type": "process",
+            "command": "uv",
+            "args": [ "run", "--no-project", "python", "${workspaceFolder}/hub_fetch_run.py", "scripts/docker_lint.py", "--linter", "cspell" ],
+            "problemMatcher": [],
+            "presentation": {
+                "showReuseMessage": false,
+                "clear": false
+            }
+        },
+        {
+            // The fleet set above reads the root README.md and HISTORY.md only.
             // The repository's validate action adds DEVICES.md and easystart/README.md.
             // The glob also picks up a README added later, which CI would not check until that action names it.
-            "label": "Lint: Spelling",
+            // The --pull=always flag forces a re-pull of the current :latest.
+            "label": "Lint: Spelling Repository Docs",
             "type": "process",
             "command": "docker",
-            "args": [ "run", "--rm", "--pull=always", "-v", "${workspaceFolder}:/workdir", "-w", "/workdir", "ghcr.io/streetsidesoftware/cspell:latest", "--no-progress", "**/README.md", "DEVICES.md", "HISTORY.md" ],
+            "args": [ "run", "--rm", "--pull=always", "-v", "${workspaceFolder}:/workdir", "-w", "/workdir", "ghcr.io/streetsidesoftware/cspell:latest", "--no-progress", "**/README.md", "DEVICES.md" ],
+            "problemMatcher": [],
+            "presentation": {
+                "showReuseMessage": false,
+                "clear": false
+            }
+        },
+        {
+            "label": "Lint: Spelling",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Lint: Spelling Fleet Set",
+                "Lint: Spelling Repository Docs"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Lint: ShellCheck",
+            "type": "process",
+            "command": "uv",
+            "args": [ "run", "--no-project", "python", "${workspaceFolder}/hub_fetch_run.py", "scripts/docker_lint.py", "--linter", "shellcheck" ],
+            "problemMatcher": [],
+            "presentation": {
+                "showReuseMessage": false,
+                "clear": false
+            }
+        },
+        {
+            "label": "Lint: shfmt",
+            "type": "process",
+            "command": "uv",
+            "args": [ "run", "--no-project", "python", "${workspaceFolder}/hub_fetch_run.py", "scripts/docker_lint.py", "--linter", "shfmt" ],
             "problemMatcher": [],
             "presentation": {
                 "showReuseMessage": false,
@@ -292,6 +335,8 @@
                 "Lint: Workflows",
                 "Lint: Markdown",
                 "Lint: Spelling",
+                "Lint: ShellCheck",
+                "Lint: shfmt",
                 "Lint: C++",
                 "Lint: EOL",
                 "Lint: Prose"
