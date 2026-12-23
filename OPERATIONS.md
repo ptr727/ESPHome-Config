@@ -712,7 +712,11 @@ Sharp edges in the tooling around this repository, each one learned by tripping 
   repo_root="$(git rev-parse --show-toplevel)"
   lint_root="$(mktemp -d -t esphome-lint.XXXXXX)"
   trap 'rm -rf "$lint_root"' EXIT
-  git -C "$repo_root" ls-files --cached --others --exclude-standard -z | tar -C "$repo_root" --null -T - -cf - | tar -xf - -C "$lint_root"
+  git -C "$repo_root" ls-files --cached --others --exclude-standard -z |
+    while IFS= read -r -d '' path; do
+      if [ -e "$repo_root/$path" ] || [ -L "$repo_root/$path" ]; then printf '%s\0' "$path"; fi
+    done |
+    tar -C "$repo_root" --null --no-recursion -T - -cf - | tar -xf - -C "$lint_root"
   docker run --rm --network=none --user "$(id -u):$(id -g)" -v "$lint_root":/workdir:ro --workdir /workdir <lint-image> <arguments>
   ```
 
