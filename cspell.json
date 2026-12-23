@@ -216,6 +216,7 @@
     "settingsfile",
     "setuptools",
     "shellcheck",
+    "shfmt",
     "signingkey",
     "slnx",
     "smali",
