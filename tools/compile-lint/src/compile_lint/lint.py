@@ -830,10 +830,10 @@ def build_from_log(log: Path, root: Path) -> tuple[Path, Path | None, str]:
         text = log.read_text(encoding="utf-8", errors="replace")
     except OSError as error:
         raise LintError(f"cannot read the compile log {log}: {error}") from error
-    builds = BUILD_PATH.findall(text)
+    builds: list[str] = BUILD_PATH.findall(text)
     if not builds:
         raise LintError(f"{log}: the compile log holds no build path")
-    configs = CONFIG_PATH.findall(text)
+    configs: list[str] = CONFIG_PATH.findall(text)
     if not configs:
         return Path(builds[-1]), None, text
     # ESPHome prints the config path as it was given, so a relative one is read against the config root.
@@ -943,18 +943,23 @@ def main(argv: list[str] | None = None) -> int:
 
 def run(args: argparse.Namespace) -> int:
     """Lint every build the arguments name, and return the exit status for what was found."""
-    root = Path(os.path.normpath(args.config_root.resolve()))
+    config_root: Path = args.config_root
+    root = Path(os.path.normpath(config_root.resolve()))
     flags: list[str] = args.flags or DEFAULT_FLAGS
     owned = owned_sources(root)
     index = YamlIndex(root)
     if args.compile:
         # The compile takes minutes, and an editor save during it would shift YAML lines.
         index.preload()
-    allowances = load_allowances(args.allowed_warnings or root / ALLOWED_WARNINGS)
+    allowed_warnings: Path | None = args.allowed_warnings
+    allowances = load_allowances(allowed_warnings or root / ALLOWED_WARNINGS)
     # A bare build directory carries no compile output, so only a log or a compile is checked for ESPHome warnings.
-    builds: list[tuple[Path, Path | None, str]] = [(build, None, "") for build in args.builds]
-    builds += [build_from_log(log, root) for log in args.from_log]
-    builds += [compile_config(c) for c in args.compile]
+    build_dirs: list[Path] = args.builds
+    logs: list[Path] = args.from_log
+    configs: list[Path] = args.compile
+    builds: list[tuple[Path, Path | None, str]] = [(build, None, "") for build in build_dirs]
+    builds += [build_from_log(log, root) for log in logs]
+    builds += [compile_config(c) for c in configs]
     results: list[BuildResult] = []
     for build, config, text in builds:
         build = Path(os.path.normpath(build.resolve()))
@@ -982,7 +987,8 @@ def run(args: argparse.Namespace) -> int:
                 )
             for message in result.allowed:
                 print(f"  allowed: ESPHome: {message}")
-    if args.summary:
-        with args.summary.open("a", encoding="utf-8") as stream:
+    summary_path: Path | None = args.summary
+    if summary_path:
+        with summary_path.open("a", encoding="utf-8") as stream:
             stream.write(summary(results))
     return 1 if any(r.findings for r in results) else 0

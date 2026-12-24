@@ -120,8 +120,9 @@ class Monitor:
     def _matches(self, dev: BLEDevice, ad: AdvertisementData) -> bool:
         has_service = SERVICE_UUID.lower() in [u.lower() for u in ad.service_uuids]
         name = ad.local_name or dev.name or ""
-        if self.args.name:
-            return self.args.name.lower() in name.lower()
+        wanted: str | None = self.args.name
+        if wanted:
+            return wanted.lower() in name.lower()
         # No name filter: match by service UUID, or by an "EasyStart" name as a fallback
         # (some adapters don't surface service UUIDs in the advertisement).
         return has_service or "easystart" in name.lower()
@@ -154,9 +155,10 @@ class Monitor:
         print("\nconnect with:  --name <name>   (macOS)   or   --address <mac>   (Windows/ESP)")
 
     async def find_address(self) -> str:
-        if self.args.address:
-            return self.args.address
-        target = self.args.name or f"service {SERVICE_UUID}"
+        address: str | None = self.args.address
+        if address:
+            return address
+        target: str = self.args.name or f"service {SERVICE_UUID}"
         print(f"scanning for {target} (compressor must be running)...")
         while True:
             dev = await BleakScanner.find_device_by_filter(self._matches, timeout=15.0)
@@ -169,8 +171,9 @@ class Monitor:
         async with BleakClient(address) as client:
             print(f"connected to {address}")
             await client.start_notify(NOTIFY_UUID, self.on_notify)
+            interval: float = self.args.interval
             print(
-                f"subscribed; polling {CMD_READ_LIVE!r} every {self.args.interval}s "
+                f"subscribed; polling {CMD_READ_LIVE!r} every {interval}s "
                 f"(Ctrl+C to stop)\n"
             )
             while client.is_connected:
@@ -179,7 +182,7 @@ class Monitor:
                 except (BleakError, OSError) as e:
                     print(f"write failed: {e}")
                     break
-                await asyncio.sleep(self.args.interval)
+                await asyncio.sleep(interval)
             print("disconnected (compressor off?)")
 
     async def run(self) -> None:
