@@ -172,10 +172,7 @@ class Monitor:
             print(f"connected to {address}")
             await client.start_notify(NOTIFY_UUID, self.on_notify)
             interval: float = self.args.interval
-            print(
-                f"subscribed; polling {CMD_READ_LIVE!r} every {interval}s "
-                f"(Ctrl+C to stop)\n"
-            )
+            print(f"subscribed; polling {CMD_READ_LIVE!r} every {interval}s (Ctrl+C to stop)\n")
             while client.is_connected:
                 try:
                     await client.write_gatt_char(WRITE_UUID, CMD_READ_LIVE, response=False)
