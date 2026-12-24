@@ -174,9 +174,9 @@ All Python in this repository lives in one **uv workspace** rooted at the reposi
 
 - **uv is the only supported toolchain.** Run everything from the repository root with `uv run`, which syncs the workspace first: `uv run ruff check`, `uv run ruff format --check`, `uv run pyright`, `uv run pytest`, and a member's own script such as `uv run easystart-monitor`. There is no pip or `requirements.txt` path.
 - **The hub validator is the CI gate.** A root `pyproject.toml`, `uv.lock`, and `tests/` are what its tree detection keys on. So it runs `uv sync --all-groups --frozen`, ruff, pyright, and pytest with coverage uploaded to Codecov, with no repository-specific CI step. The Codecov statuses are informational, per `.codecov.yml`.
-- **pyright is strict over each member's `src` and the tests.** Its `include` lists only member source and `tests`, so the ESPHome codegen under `easystart/components`, which imports `esphome` rather than a workspace dependency, stays out of the type check while ruff still lints and formats it.
+- **pyright is strict over each member's `src` and the tests.** Its `include` lists only member source and `tests`. The ESPHome codegen under `easystart/components` imports `esphome`, which is not a workspace dependency. So that codegen stays out of the type check, while ruff still lints and formats it. The exclusion is existing drift with a tracked issue, never a precedent for another one.
 - **Tests live under the root `tests/`**, one folder per member package, such as `tests/easystart_monitor/`, and `--cov=<package>` in `addopts` selects what each member contributes to coverage.
-- **Adding a project** is a new member directory with its own `pyproject.toml` and `src/<package>/`, a line in the root `members` and `src` lists, its `src` in the pyright `include` list, its package in the pytest `--cov` selectors, a `tests/<package>/` folder, and a `uv lock`.
+- **Adding a project** starts with a new member directory holding its own `pyproject.toml` and `src/<package>/`. Add it to the root `members` and `src` lists, and its `src` to the pyright `include` list. Add its package to the pytest `--cov` selectors. Then add a `tests/<package>/` folder and run `uv lock`.
 - `.py` files follow this repository's LF line-ending default, per [GOVERNANCE.md "Line Endings"][line-endings].
 
 ## Shell
