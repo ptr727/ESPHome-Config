@@ -36,7 +36,8 @@ extend-select = ["I"]  # import sorting (isort)
 [tool.pyright]
 # The ESPHome codegen under easystart/components imports esphome, which is not a workspace dependency, so it stays out of the type check.
 include = ["easystart/python/src", "tools/compile-lint/src", "tests"]
-strict = ["easystart/python/src", "tools/compile-lint/src"]
+typeCheckingMode = "strict"
+reportUnnecessaryTypeIgnoreComment = "error"
 pythonVersion = "3.13"
 
 [tool.pytest.ini_options]

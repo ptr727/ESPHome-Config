@@ -36,7 +36,7 @@ Each language defines a **clean-compile** verification: the combination of build
 - **A new port is not a license to silence diagnostics.** Brownfield / just-ported status never justifies relaxing analyzer or linter severities or muting newly surfaced warnings. Fix them.
 - **Suppress only genuine false-positives or deliberate, documented exceptions**, always at the **narrowest scope that fits**, in this order of preference:
   1. An **in-code annotation on the specific symbol**, with a justification, in the language's attribute/comment form, never a blanket pragma spanning a region.
-  2. The **owning project's local config** when the exception is project-wide for one project (e.g. a test project's own `.editorconfig` / `pyproject.toml`).
+  2. The **owning project's local config** when the exception is project-wide for one project (e.g. a test project's own `.editorconfig` / `pyproject.toml`). A Python type checker's rules never take this step or the next, beyond the one entry the `python-codestyle` Skill allows.
   3. The **root / shared config** only when the suppression is genuinely applicable to **every** project in the repo.
 - **Never blanket-relax a batch of rules project-wide** to get a port to build. The per-language mechanics (which attribute, which config key) are in the Skill a language section names, where it names one.
 
@@ -174,9 +174,9 @@ All Python in this repository lives in one **uv workspace** rooted at the reposi
 
 - **uv is the only supported toolchain.** Run everything from the repository root with `uv run`, which syncs the workspace first: `uv run ruff check`, `uv run ruff format --check`, `uv run pyright`, `uv run pytest`, and a member's own script such as `uv run easystart-monitor`. There is no pip or `requirements.txt` path.
 - **The hub validator is the CI gate.** A root `pyproject.toml`, `uv.lock`, and `tests/` are what its tree detection keys on. So it runs `uv sync --all-groups --frozen`, ruff, pyright, and pytest with coverage uploaded to Codecov, with no repository-specific CI step. The Codecov statuses are informational, per `.codecov.yml`.
-- **pyright is strict over each member's `src`** and standard over the tests. Its `include` lists only member source and `tests`, so the ESPHome codegen under `easystart/components`, which imports `esphome` rather than a workspace dependency, stays out of the type check while ruff still lints and formats it.
+- **pyright is strict over each member's `src` and the tests.** Its `include` lists only member source and `tests`. The ESPHome codegen under `easystart/components` imports `esphome`, which is not a workspace dependency. So that codegen stays out of the type check, while ruff still lints and formats it. The exclusion is existing drift with a tracked issue, never a precedent for another one.
 - **Tests live under the root `tests/`**, one folder per member package, such as `tests/easystart_monitor/`, and `--cov=<package>` in `addopts` selects what each member contributes to coverage.
-- **Adding a project** is a new member directory with its own `pyproject.toml` and `src/<package>/`, a line in the root `members` and `src` lists, its `src` in the pyright `include` and `strict` lists, its package in the pytest `--cov` selectors, a `tests/<package>/` folder, and a `uv lock`.
+- **Adding a project** starts with a new member directory holding its own `pyproject.toml` and `src/<package>/`. Add it to the root `members` and `src` lists, and its `src` to the pyright `include` list. Add its package to the pytest `--cov` selectors. Then add a `tests/<package>/` folder and run `uv lock`.
 - `.py` files follow this repository's LF line-ending default, per [GOVERNANCE.md "Line Endings"][line-endings].
 
 ## Shell
