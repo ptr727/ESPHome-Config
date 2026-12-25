@@ -1,4 +1,4 @@
-# Virtual uv workspace root for every Python project in this repository.
+# Virtual uv workspace root for the Python projects that share one lock, tools/component-types standing outside it.
 # Each project is a workspace member with its own [project], and all of them share the one uv.lock, the dev tools, and the tool config below.
 # Add a project by listing its directory in members, and put its tests under tests/<package>/.
 

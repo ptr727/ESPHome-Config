@@ -5,10 +5,10 @@ publishes the decoded live frame. Configure as a single mapping or a list (one p
 See ../../PROTOCOL.md.
 """
 
-import esphome.codegen as cg  # pyright: ignore[reportMissingTypeStubs] esphome ships no py.typed
-import esphome.config_validation as cv  # pyright: ignore[reportMissingTypeStubs] esphome ships no py.typed
-from esphome.components import ble_client  # pyright: ignore[reportMissingTypeStubs] esphome ships no py.typed
-from esphome.const import (  # pyright: ignore[reportMissingTypeStubs] esphome ships no py.typed
+import esphome.codegen as cg  # pyright: ignore[reportMissingTypeStubs]  # esphome ships no py.typed
+import esphome.config_validation as cv  # pyright: ignore[reportMissingTypeStubs]  # esphome ships no py.typed
+from esphome.components import ble_client  # pyright: ignore[reportMissingTypeStubs]  # esphome ships no py.typed
+from esphome.const import (  # pyright: ignore[reportMissingTypeStubs]  # esphome ships no py.typed
     CONF_FREQUENCY,
     CONF_ID,
     DEVICE_CLASS_CURRENT,

@@ -119,7 +119,7 @@ Take a concrete failure this prevents. `variant: AHT21` looks like a valid value
 
 ### Python Workspace
 
-All Python is one uv workspace rooted at the repository root, laid out in `CODESTYLE.md` "This Repository's Python". The hub validator runs the same commands in CI. Run them from the repository root:
+The Python projects form one uv workspace rooted at the repository root, apart from `tools/component-types` below. The workspace is laid out in `CODESTYLE.md` "This Repository's Python". The hub validator runs the same commands in CI. Run them from the repository root:
 
 ```shell
 uv sync
@@ -137,7 +137,7 @@ uv run --project tools/component-types --frozen --python "$(<.python-version)" p
 
 Both ruff calls skip the root `hub_fetch_run.py`, a hub copy this repository carries unchanged and does not lint, as CI does.
 
-The pre-commit hook in `.pre-commit-config.yaml` runs the same ruff checks before each commit, and runs pyright once each for Linux, macOS, and Windows. CI runs pyright once, for its Linux runner's platform. The hook also runs the hub's prose gate over the staged paths, and the hub's EOL configuration check. Install pre-commit once per host with `uv tool install pre-commit`. Then run `python3 hub_fetch_run.py scripts/enable_hooks.py` once at the root of each clone, the live checkout included. Until a clone does, CI is the only gate.
+The pre-commit hook in `.pre-commit-config.yaml` runs the same ruff checks before each commit, and runs pyright once each for Linux, macOS, and Windows. CI runs the workspace pyright once, for its Linux runner's platform. The hook does not run the `tools/component-types` check, so CI is its only gate. The hook also runs the hub's prose gate over the staged paths, and the hub's EOL configuration check. Install pre-commit once per host with `uv tool install pre-commit`. Then run `python3 hub_fetch_run.py scripts/enable_hooks.py` once at the root of each clone, the live checkout included. Until a clone does, CI is the only gate.
 
 The generic linters (editorconfig-checker, actionlint, markdownlint, cspell, ShellCheck, and shfmt) are the fleet set. Their invocations are in `GOVERNANCE.md` "Running the Linters Locally (Known-Working Invocations)", a hub-only section read in a hub checkout rather than carried here. ESPHome config and compile validation is separate, covered above.
 
