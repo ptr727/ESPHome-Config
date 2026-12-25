@@ -22,7 +22,7 @@ What verifying a change here requires, including the part CI cannot perform. Rea
 - **A device config or a template** owes the config validation, and the compile where one is warranted, that [Config and Compile Validation][config-and-compile-validation] sets out. Every compile also owes the [compile lint][compile-lint-section].
 - **A template change that owes a compile** runs it on an example device under [`test/`][test] that includes the template. [Compiling the Way CI Does][compiling-the-way-ci-does] reproduces that compile.
 - **The EasyStart component or the compile lint** owes a compile, since only a compile exercises that C++ and gives the lint a build to read. `test/easystart.yaml` is the example device that covers the component.
-- **Python** owes the uv workspace commands in [Python Workspace][python-workspace], and every change owes the fleet's generic linters named there.
+- **Python** owes the commands in [Python Workspace][python-workspace], the EasyStart component's own type check among them, and every change owes the fleet's generic linters named there.
 
 CI compiles the [`test/`][test] example devices and the top-level device configs, but against placeholder secrets it generates from [`secrets._yaml`][secrets-example]. It never reads the live `secrets.yaml`, never flashes a device, and never sees one run. So a change to a deployed device also owes `esphome config` against the live `secrets.yaml` before the install, on a route per [Running the ESPHome CLI][running-the-esphome-cli]. Always rebuild on the dashboard's current ESPHome version for a flash, since a device runs the version it was last built with. The OTA bridge build is the exception, and [Flashing and sdkconfig][flashing-and-sdkconfig] bounds its version. After the flash, it owes a check of the device's own behavior. It also owes a read of its log for warnings and errors, per [Logs and the API Connection Cap][api-connection-cap]. Fix each one found, or say why it stays. CI covers none of these steps.
 
@@ -119,7 +119,7 @@ Take a concrete failure this prevents. `variant: AHT21` looks like a valid value
 
 ### Python Workspace
 
-All Python is one uv workspace rooted at the repository root, laid out in `CODESTYLE.md` "This Repository's Python". The hub validator runs the same commands in CI. Run them from the repository root:
+The Python projects form one uv workspace rooted at the repository root, apart from `tools/component-types` below. The workspace is laid out in `CODESTYLE.md` "This Repository's Python". The hub validator runs the same commands in CI. Run them from the repository root:
 
 ```shell
 uv sync
@@ -129,9 +129,17 @@ uv run pyright
 uv run pytest
 ```
 
+The ESPHome codegen under `easystart/components` has a type check of its own, against the `esphome` version locked in `tools/component-types`. The repository's validate action runs it in CI, and Intel macOS cannot resolve that lock:
+
+```shell
+uv run --project tools/component-types --frozen --python "$(<.python-version)" pyright --project tools/component-types
+```
+
+That command takes Bash. In PowerShell, write the `--python` value as `"$(Get-Content .python-version)"` instead.
+
 Both ruff calls skip the root `hub_fetch_run.py`, a hub copy this repository carries unchanged and does not lint, as CI does.
 
-The pre-commit hook in `.pre-commit-config.yaml` runs the same ruff checks before each commit, and runs pyright once each for Linux, macOS, and Windows. CI runs pyright once, for its Linux runner's platform. The hook also runs the hub's prose gate over the staged paths, and the hub's EOL configuration check. Install pre-commit once per host with `uv tool install pre-commit`. Then run `python3 hub_fetch_run.py scripts/enable_hooks.py` once at the root of each clone, the live checkout included. Until a clone does, CI is the only gate.
+The pre-commit hook in `.pre-commit-config.yaml` runs the same ruff checks before each commit, and runs pyright once each for Linux, macOS, and Windows. CI runs the workspace pyright once, for its Linux runner's platform. The hook does not run the `tools/component-types` check, so CI is its only gate. The hook also runs the hub's prose gate over the staged paths, and the hub's EOL configuration check. Install pre-commit once per host with `uv tool install pre-commit`. Then run `python3 hub_fetch_run.py scripts/enable_hooks.py` once at the root of each clone, the live checkout included. Until a clone does, CI is the only gate.
 
 The generic linters (editorconfig-checker, actionlint, markdownlint, cspell, ShellCheck, and shfmt) are the fleet set. Their invocations are in `GOVERNANCE.md` "Running the Linters Locally (Known-Working Invocations)", a hub-only section read in a hub checkout rather than carried here. ESPHome config and compile validation is separate, covered above.
 

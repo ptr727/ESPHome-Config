@@ -1,4 +1,4 @@
-# Virtual uv workspace root for every Python project in this repository.
+# Virtual uv workspace root for the Python projects that share one lock, tools/component-types standing outside it.
 # Each project is a workspace member with its own [project], and all of them share the one uv.lock, the dev tools, and the tool config below.
 # Add a project by listing its directory in members, and put its tests under tests/<package>/.
 
@@ -34,7 +34,7 @@ src = ["easystart/python/src", "tools/compile-lint/src"]
 extend-select = ["I"]  # import sorting (isort)
 
 [tool.pyright]
-# The ESPHome codegen under easystart/components imports esphome, which is not a workspace dependency, so it stays out of the type check.
+# The ESPHome codegen under easystart/components is type checked by tools/component-types, since esphome is not a workspace dependency.
 include = ["easystart/python/src", "tools/compile-lint/src", "tests"]
 typeCheckingMode = "strict"
 reportUnnecessaryTypeIgnoreComment = "error"

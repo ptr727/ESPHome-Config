@@ -99,7 +99,8 @@
             }
         },
         // Python group.
-        // The root pyproject.toml is a uv workspace holding every Python project in the repo, so each task runs once at the workspace root.
+        // The root pyproject.toml is a uv workspace, so each task runs once at the workspace root.
+        // The tools/component-types project stands outside it, with no task.
         // Each ruff task skips the root hub_fetch_run.py, a hub copy the repository does not lint, per the hub's pre-commit snippet.
         // Sequencing uses dependsOn rather than shell chaining.
         {
