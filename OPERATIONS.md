@@ -135,6 +135,8 @@ The ESPHome codegen under `easystart/components` has a type check of its own, ag
 uv run --project tools/component-types --frozen --python "$(<.python-version)" pyright --project tools/component-types
 ```
 
+That command takes Bash. In PowerShell, write the `--python` value as `"$(Get-Content .python-version)"` instead.
+
 Both ruff calls skip the root `hub_fetch_run.py`, a hub copy this repository carries unchanged and does not lint, as CI does.
 
 The pre-commit hook in `.pre-commit-config.yaml` runs the same ruff checks before each commit, and runs pyright once each for Linux, macOS, and Windows. CI runs the workspace pyright once, for its Linux runner's platform. The hook does not run the `tools/component-types` check, so CI is its only gate. The hook also runs the hub's prose gate over the staged paths, and the hub's EOL configuration check. Install pre-commit once per host with `uv tool install pre-commit`. Then run `python3 hub_fetch_run.py scripts/enable_hooks.py` once at the root of each clone, the live checkout included. Until a clone does, CI is the only gate.
