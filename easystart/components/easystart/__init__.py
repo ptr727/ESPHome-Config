@@ -5,14 +5,10 @@ publishes the decoded live frame. Configure as a single mapping or a list (one p
 See ../../PROTOCOL.md.
 """
 
-# The esphome package is supplied by the ESPHome toolchain when it runs this codegen rather than by the editor's Python environment.
-# So Pylance and pyright cannot resolve these imports standalone.
-# pyright: reportMissingImports=false
-
-import esphome.codegen as cg
-import esphome.config_validation as cv
-from esphome.components import binary_sensor, ble_client, sensor, text_sensor
-from esphome.const import (
+import esphome.codegen as cg  # pyright: ignore[reportMissingTypeStubs]  # esphome ships no py.typed
+import esphome.config_validation as cv  # pyright: ignore[reportMissingTypeStubs]  # esphome ships no py.typed
+from esphome.components import ble_client  # pyright: ignore[reportMissingTypeStubs]  # esphome ships no py.typed
+from esphome.const import (  # pyright: ignore[reportMissingTypeStubs]  # esphome ships no py.typed
     CONF_FREQUENCY,
     CONF_ID,
     DEVICE_CLASS_CURRENT,
@@ -27,6 +23,23 @@ from esphome.const import (
     UNIT_HERTZ,
     UNIT_SECOND,
     UNIT_WATT,
+)
+
+from .codegen_types import (
+    Config,
+    binary_sensor_schema,
+    declare_id,
+    ensure_list,
+    extend,
+    new_binary_sensor,
+    new_sensor,
+    new_text_sensor,
+    optional_float,
+    polling_component_schema,
+    register_ble_node,
+    register_component,
+    sensor_schema,
+    text_sensor_schema,
 )
 
 CODEOWNERS = ["@ptr727"]
@@ -48,105 +61,103 @@ CONF_LEARNED_STARTS = "learned_starts"
 easystart_ns = cg.esphome_ns.namespace("easystart")
 EasyStart = easystart_ns.class_("EasyStart", cg.PollingComponent, ble_client.BLEClientNode)
 
-_INSTANCE_SCHEMA = (
-    cv.Schema(
-        {
-            cv.GenerateID(): cv.declare_id(EasyStart),
-            # Estimated-power inputs, since the module reports single-leg current only.
-            # Power is current * line_voltage * power_factor, defaulting to US 240 V split-phase at a power factor of 1.0.
-            cv.Optional(CONF_LINE_VOLTAGE, default=240.0): cv.positive_float,
-            cv.Optional(CONF_POWER_FACTOR, default=1.0): cv.positive_float,
-            cv.Optional(CONF_CURRENT): sensor.sensor_schema(
-                unit_of_measurement=UNIT_AMPERE,
-                accuracy_decimals=1,
-                device_class=DEVICE_CLASS_CURRENT,
-                state_class=STATE_CLASS_MEASUREMENT,
-            ),
-            cv.Optional(CONF_POWER): sensor.sensor_schema(
-                unit_of_measurement=UNIT_WATT,
-                accuracy_decimals=0,
-                device_class=DEVICE_CLASS_POWER,
-                state_class=STATE_CLASS_MEASUREMENT,
-            ),
-            cv.Optional(CONF_FREQUENCY): sensor.sensor_schema(
-                unit_of_measurement=UNIT_HERTZ,
-                accuracy_decimals=2,
-                device_class=DEVICE_CLASS_FREQUENCY,
-                state_class=STATE_CLASS_MEASUREMENT,
-            ),
-            cv.Optional(CONF_PEAK): sensor.sensor_schema(
-                unit_of_measurement=UNIT_AMPERE,
-                accuracy_decimals=1,
-                device_class=DEVICE_CLASS_CURRENT,
-                state_class=STATE_CLASS_MEASUREMENT,
-            ),
-            cv.Optional(CONF_SCPT_DELAY): sensor.sensor_schema(
-                unit_of_measurement=UNIT_SECOND,
-                accuracy_decimals=0,
-                device_class=DEVICE_CLASS_DURATION,
-                state_class=STATE_CLASS_MEASUREMENT,
-            ),
-            cv.Optional(CONF_TOTAL_STARTS): sensor.sensor_schema(
-                unit_of_measurement=UNIT_EMPTY,
-                accuracy_decimals=0,
-                state_class=STATE_CLASS_TOTAL_INCREASING,
-            ),
-            cv.Optional(CONF_TOTAL_FAULTS): sensor.sensor_schema(
-                unit_of_measurement=UNIT_EMPTY,
-                accuracy_decimals=0,
-                state_class=STATE_CLASS_TOTAL_INCREASING,
-            ),
-            cv.Optional(CONF_LEARNED_STARTS): sensor.sensor_schema(
-                unit_of_measurement=UNIT_EMPTY,
-                accuracy_decimals=0,
-                state_class=STATE_CLASS_MEASUREMENT,
-            ),
-            cv.Optional(CONF_RUNNING): binary_sensor.binary_sensor_schema(
-                device_class=DEVICE_CLASS_RUNNING,
-            ),
-            cv.Optional(CONF_SYSTEM_STATE): text_sensor.text_sensor_schema(),
-        }
-    )
-    .extend(cv.polling_component_schema("2s"))
-    .extend(ble_client.BLE_CLIENT_SCHEMA)
+_BASE_SCHEMA = cv.Schema(
+    {
+        cv.GenerateID(): declare_id(EasyStart),
+        # Estimated-power inputs, since the module reports single-leg current only.
+        # Power is current * line_voltage * power_factor, defaulting to US 240 V split-phase at a power factor of 1.0.
+        optional_float(CONF_LINE_VOLTAGE, 240.0): cv.positive_float,
+        optional_float(CONF_POWER_FACTOR, 1.0): cv.positive_float,
+        cv.Optional(CONF_CURRENT): sensor_schema(
+            unit_of_measurement=UNIT_AMPERE,
+            accuracy_decimals=1,
+            device_class=DEVICE_CLASS_CURRENT,
+            state_class=STATE_CLASS_MEASUREMENT,
+        ),
+        cv.Optional(CONF_POWER): sensor_schema(
+            unit_of_measurement=UNIT_WATT,
+            accuracy_decimals=0,
+            device_class=DEVICE_CLASS_POWER,
+            state_class=STATE_CLASS_MEASUREMENT,
+        ),
+        cv.Optional(CONF_FREQUENCY): sensor_schema(
+            unit_of_measurement=UNIT_HERTZ,
+            accuracy_decimals=2,
+            device_class=DEVICE_CLASS_FREQUENCY,
+            state_class=STATE_CLASS_MEASUREMENT,
+        ),
+        cv.Optional(CONF_PEAK): sensor_schema(
+            unit_of_measurement=UNIT_AMPERE,
+            accuracy_decimals=1,
+            device_class=DEVICE_CLASS_CURRENT,
+            state_class=STATE_CLASS_MEASUREMENT,
+        ),
+        cv.Optional(CONF_SCPT_DELAY): sensor_schema(
+            unit_of_measurement=UNIT_SECOND,
+            accuracy_decimals=0,
+            device_class=DEVICE_CLASS_DURATION,
+            state_class=STATE_CLASS_MEASUREMENT,
+        ),
+        cv.Optional(CONF_TOTAL_STARTS): sensor_schema(
+            unit_of_measurement=UNIT_EMPTY,
+            accuracy_decimals=0,
+            state_class=STATE_CLASS_TOTAL_INCREASING,
+        ),
+        cv.Optional(CONF_TOTAL_FAULTS): sensor_schema(
+            unit_of_measurement=UNIT_EMPTY,
+            accuracy_decimals=0,
+            state_class=STATE_CLASS_TOTAL_INCREASING,
+        ),
+        cv.Optional(CONF_LEARNED_STARTS): sensor_schema(
+            unit_of_measurement=UNIT_EMPTY,
+            accuracy_decimals=0,
+            state_class=STATE_CLASS_MEASUREMENT,
+        ),
+        cv.Optional(CONF_RUNNING): binary_sensor_schema(
+            device_class=DEVICE_CLASS_RUNNING,
+        ),
+        cv.Optional(CONF_SYSTEM_STATE): text_sensor_schema(),
+    }
+)
+_INSTANCE_SCHEMA = extend(
+    extend(_BASE_SCHEMA, polling_component_schema("2s")),
+    ble_client.BLE_CLIENT_SCHEMA,
 )
 
 # Allow one instance (mapping) or several (list) - one per EasyStart module.
-CONFIG_SCHEMA = cv.ensure_list(_INSTANCE_SCHEMA)
+CONFIG_SCHEMA = ensure_list(_INSTANCE_SCHEMA)
 
 
-async def to_code(config):
+async def to_code(config: list[Config]) -> None:
     for conf in config:
         await _instance_to_code(conf)
 
 
-async def _instance_to_code(config):
+async def _instance_to_code(config: Config) -> None:
     var = cg.new_Pvariable(config[CONF_ID])
-    await cg.register_component(var, config)
-    await ble_client.register_ble_node(var, config)
+    await register_component(var, config)
+    await register_ble_node(var, config)
 
     cg.add(var.set_line_voltage(config[CONF_LINE_VOLTAGE]))
     cg.add(var.set_power_factor(config[CONF_POWER_FACTOR]))
 
     if CONF_CURRENT in config:
-        cg.add(var.set_current_sensor(await sensor.new_sensor(config[CONF_CURRENT])))
+        cg.add(var.set_current_sensor(await new_sensor(config[CONF_CURRENT])))
     if CONF_POWER in config:
-        cg.add(var.set_power_sensor(await sensor.new_sensor(config[CONF_POWER])))
+        cg.add(var.set_power_sensor(await new_sensor(config[CONF_POWER])))
     if CONF_FREQUENCY in config:
-        cg.add(var.set_frequency_sensor(await sensor.new_sensor(config[CONF_FREQUENCY])))
+        cg.add(var.set_frequency_sensor(await new_sensor(config[CONF_FREQUENCY])))
     if CONF_PEAK in config:
-        cg.add(var.set_peak_sensor(await sensor.new_sensor(config[CONF_PEAK])))
+        cg.add(var.set_peak_sensor(await new_sensor(config[CONF_PEAK])))
     if CONF_SCPT_DELAY in config:
-        cg.add(var.set_scpt_sensor(await sensor.new_sensor(config[CONF_SCPT_DELAY])))
+        cg.add(var.set_scpt_sensor(await new_sensor(config[CONF_SCPT_DELAY])))
     if CONF_TOTAL_STARTS in config:
-        cg.add(var.set_total_starts_sensor(await sensor.new_sensor(config[CONF_TOTAL_STARTS])))
+        cg.add(var.set_total_starts_sensor(await new_sensor(config[CONF_TOTAL_STARTS])))
     if CONF_TOTAL_FAULTS in config:
-        cg.add(var.set_total_faults_sensor(await sensor.new_sensor(config[CONF_TOTAL_FAULTS])))
+        cg.add(var.set_total_faults_sensor(await new_sensor(config[CONF_TOTAL_FAULTS])))
     if CONF_LEARNED_STARTS in config:
-        cg.add(var.set_learned_starts_sensor(await sensor.new_sensor(config[CONF_LEARNED_STARTS])))
+        cg.add(var.set_learned_starts_sensor(await new_sensor(config[CONF_LEARNED_STARTS])))
     if CONF_RUNNING in config:
-        cg.add(var.set_running_sensor(await binary_sensor.new_binary_sensor(config[CONF_RUNNING])))
+        cg.add(var.set_running_sensor(await new_binary_sensor(config[CONF_RUNNING])))
     if CONF_SYSTEM_STATE in config:
-        cg.add(
-            var.set_state_text_sensor(await text_sensor.new_text_sensor(config[CONF_SYSTEM_STATE]))
-        )
+        cg.add(var.set_state_text_sensor(await new_text_sensor(config[CONF_SYSTEM_STATE])))
