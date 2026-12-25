@@ -173,8 +173,8 @@ This is packaged as the `python-codestyle` Skill at `.agents/skills/python-codes
 All Python in this repository lives in one **uv workspace** rooted at the repository root, and every project in it takes the `build` profile. The root [`pyproject.toml`][root-pyproject] is a virtual workspace root with no `[project]` of its own: it lists the member projects, holds the shared `dev` dependency group, and carries the one `[tool.ruff]`, `[tool.pyright]`, and `[tool.pytest.ini_options]` configuration every member uses. The single root `uv.lock` pins every member's dependencies and the dev tools together. The members are [`easystart/python`][easystart-python], the EasyStart BLE monitor, and [`tools/compile-lint`][compile-lint], the compile lint. Each is a `src`-layout project with its own `[project]`, `[build-system]`, and console script. The compile lint also runs inside the ESPHome image, so it needs only the standard library and ESPHome's own PyYAML.
 
 - **uv is the only supported toolchain.** Run everything from the repository root with `uv run`, which syncs the workspace first: `uv run ruff check`, `uv run ruff format --check`, `uv run pyright`, `uv run pytest`, and a member's own script such as `uv run easystart-monitor`. There is no pip or `requirements.txt` path.
-- **The hub validator is the CI gate.** A root `pyproject.toml`, `uv.lock`, and `tests/` are what its tree detection keys on. So it runs `uv sync --all-groups --frozen`, ruff, pyright, and pytest with coverage uploaded to Codecov, with no repository-specific CI step. The Codecov statuses are informational, per `.codecov.yml`.
-- **pyright is strict over each member's `src` and the tests.** Its `include` lists only member source and `tests`. The ESPHome codegen under `easystart/components` imports `esphome`, which is not a workspace dependency. So that codegen stays out of the type check, while ruff still lints and formats it. The exclusion is existing drift with a tracked issue, never a precedent for another one.
+- **The hub validator is the CI gate.** A root `pyproject.toml`, `uv.lock`, and `tests/` are what its tree detection keys on. So it runs `uv sync --all-groups --frozen`, ruff, pyright, and pytest with coverage uploaded to Codecov. The ESPHome codegen type check above is the one repository-specific Python step. The Codecov statuses are informational, per `.codecov.yml`.
+- **pyright is strict over each member's `src` and the tests.** Its `include` lists only member source and `tests`. The ESPHome codegen under `easystart/components` imports `esphome`, which is not a workspace dependency. [`tools/component-types`][component-types] checks it in strict mode. That is a separate project with its own `uv.lock`, since `esphome` pins PyYAML below the floor the compile lint sets. The repository's validate action runs it in CI.
 - **Tests live under the root `tests/`**, one folder per member package, such as `tests/easystart_monitor/`, and `--cov=<package>` in `addopts` selects what each member contributes to coverage.
 - **Adding a project** starts with a new member directory holding its own `pyproject.toml` and `src/<package>/`. Add it to the root `members` and `src` lists, and its `src` to the pyright `include` list. Add its package to the pytest `--cov` selectors. Then add a `tests/<package>/` folder and run `uv lock`.
 - `.py` files follow this repository's LF line-ending default, per [GOVERNANCE.md "Line Endings"][line-endings].
@@ -230,6 +230,7 @@ Semantic checking runs on the generated code rather than on the YAML. A lambda o
 
 [clang-format]: ./.clang-format
 [compile-lint]: ./tools/compile-lint/
+[component-types]: ./tools/component-types/
 [cspell]: ./cspell.json
 [devices]: ./DEVICES.md
 [easystart-python]: ./easystart/python/

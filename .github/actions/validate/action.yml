@@ -1,5 +1,5 @@
 name: Validate ESPHome sources action
-description: Run repository-specific spelling and C++ checks.
+description: Run repository-specific spelling, C++, and ESPHome codegen type checks.
 
 runs:
   using: composite
@@ -25,3 +25,15 @@ runs:
         printf 'checking %s\n' "${files[@]}"
         docker run --rm -v "$PWD":/src --workdir /src xianpengshen/clang-tools:19 \
           clang-format --dry-run --Werror "${files[@]}"
+
+    - name: Setup uv step
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        ignore-nothing-to-cache: true
+
+    # The hub validator checks the uv workspace alone, and this project holds esphome in a lock of its own.
+    - name: Type check ESPHome codegen step
+      shell: bash
+      run: |
+        set -Eeuo pipefail
+        uv run --project tools/component-types --frozen --python "$(<.python-version)" pyright --project tools/component-types

@@ -1,0 +1,17 @@
+# Type checks the ESPHome codegen under easystart/components against the installed esphome.
+# A separate project with its own lock rather than a workspace member, since esphome pins PyYAML below the floor compile-lint sets.
+
+[project]
+name = "component-types"
+version = "0.0.0"
+requires-python = ">=3.13"
+dependencies = ["esphome>=2026.12.2", "pyright"]
+
+[tool.uv]
+# Intel macOS is left out, since the pins of esphome conflict there.
+environments = ["sys_platform != 'darwin' or platform_machine != 'x86_64'"]
+
+[tool.pyright]
+include = ["../../easystart/components"]
+typeCheckingMode = "strict"
+reportUnnecessaryTypeIgnoreComment = "error"
