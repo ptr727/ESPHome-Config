@@ -24,7 +24,7 @@ What verifying a change here requires, including the part CI cannot perform. Rea
 - **The EasyStart component or the compile lint** owes a compile, since only a compile exercises that C++ and gives the lint a build to read. `test/easystart.yaml` is the example device that covers the component.
 - **Python** owes the commands in [Python Workspace][python-workspace], the EasyStart component's own type check among them, and every change owes the fleet's generic linters named there.
 
-CI compiles the [`test/`][test] example devices and the top-level device configs, but against placeholder secrets it generates from [`secrets._yaml`][secrets-example]. It never reads the live `secrets.yaml`, never flashes a device, and never sees one run. So a change to a deployed device also owes `esphome config` against the live `secrets.yaml` before the install, on a route per [Running the ESPHome CLI][running-the-esphome-cli]. Always rebuild on the dashboard's current ESPHome version for a flash, since a device runs the version it was last built with. The OTA bridge build is the exception, and [Flashing and sdkconfig][flashing-and-sdkconfig] bounds its version. After the flash, it owes a check of the device's own behavior. It also owes a read of its log for warnings and errors, per [Logs and the API Connection Cap][api-connection-cap]. Fix each one found, or say why it stays. CI covers none of these steps.
+CI compiles the [`test/`][test] example devices and the top-level device configs. A pull request or a push to `develop` compiles them where what they build from changed. A release compiles all of them before it publishes. CI compiles against placeholder secrets it generates from [`secrets._yaml`][secrets-example]. It never reads the live `secrets.yaml`, never flashes a device, and never sees one run. So a change to a deployed device also owes `esphome config` against the live `secrets.yaml` before the install, on a route per [Running the ESPHome CLI][running-the-esphome-cli]. Always rebuild on the dashboard's current ESPHome version for a flash, since a device runs the version it was last built with. The OTA bridge build is the exception, and [Flashing and sdkconfig][flashing-and-sdkconfig] bounds its version. After the flash, it owes a check of the device's own behavior. It also owes a read of its log for warnings and errors, per [Logs and the API Connection Cap][api-connection-cap]. Fix each one found, or say why it stays. CI covers none of these steps.
 
 ### Config and Compile Validation
 
@@ -48,7 +48,7 @@ A compile costs minutes, so reserve it for changes that can plausibly affect gen
 
 #### Compiling the Way CI Does
 
-A checkout compiles without the dashboard. Mount it at `/config` in a throwaway container and run the CLI there. The container, the mounts, and the two CLI calls match the compile job in [`test-pull-request.yml`][test-workflow]. On the same image tag, a compile that fails here fails there. The `uvx` route compiles the same config without Docker. It runs on the host's Python and libraries rather than the image's, so it is the convenient route rather than the parity one.
+A checkout compiles without the dashboard. Mount it at `/config` in a throwaway container and run the CLI there. The container, the mounts, and the two CLI calls match the compile job in [`compile-configs-task.yml`][compile-workflow]. On the same image tag, a compile that fails here fails there. The `uvx` route compiles the same config without Docker. It runs on the host's Python and libraries rather than the image's, so it is the convenient route rather than the parity one.
 
 ```shell
 config_dir=<absolute path to a checkout, never the deployed tree>
@@ -94,7 +94,7 @@ fi
 A lambda is C++ that only compiles inside the `main.cpp` ESPHome generates. Its warnings land in a compile log among hundreds from ESPHome and the framework, where they are easy to miss. The compile lint in [`tools/compile-lint`][compile-lint] reruns the compile of `main.cpp` from the build ESPHome left behind. The rerun is syntax-only, uses the build's own flags plus `-Wdouble-promotion`, and keeps only the diagnostics located in this repository's code. It never builds firmware and never changes what gets flashed.
 
 - **Run it with every compile.** The VS Code task "ESPHome: Compile and Lint" compiles the open file in the dashboard's container, then lints that build. Each finding lands in the Problems pane on its YAML or source line. On a throwaway container, replace the compile call in [Compiling the Way CI Does][compiling-the-way-ci-does] with `PYTHONPATH=/config/tools/compile-lint/src python3 -m compile_lint --config-root /config --compile /config/test/<template>.yaml`.
-- **CI runs it on every compile leg** of [`test-pull-request.yml`][test-workflow], one per example device and one per top-level device config. A finding annotates its YAML or source line, appears in the step summary, and fails the leg.
+- **CI runs it on every compile leg** of [`compile-configs-task.yml`][compile-workflow], one per example device and one per top-level device config. A finding annotates its YAML or source line, appears in the step summary, and fails the leg.
 - **ESPHome's own warnings are findings too.** ESPHome prints a `WARNING` line while it reads a config and generates code, such as for a deprecated key. No compiler sees it. The lint reads those lines from the compile output in `--compile` and `--from-log` mode and reports each on line 1 of the config. It stops reading at the build path line, since the build itself logs toolchain retries that say nothing about the config. A bare build directory carries no output, so that mode checks only the code.
 - **An unfixable ESPHome warning goes in [`allowed-warnings.yaml`][compile-lint-allowed-warnings].** Each entry holds a regular expression, the configs it applies to, and the reason it cannot be fixed here. The expression must match the whole first line of the warning. A vendor package still declaring a deprecated key is one such reason. The same warning on any other config still fails, and `--verbose` lists what an entry let through. Remove an entry once its reason no longer holds.
 - **What counts as this repository's code.** A line of a YAML lambda counts, and so does a lambda ESPHome inlined as a bare expression. A C++ file in this tree counts too, including the build's copy of an external component. Everything else is set aside, including code from a remote package, and `--verbose` lists it.
@@ -769,6 +769,7 @@ On the dashboard's copy, this directory is the `/config` mount of the running `e
 [compile-lint]: ./tools/compile-lint/
 [compile-lint-allowed-warnings]: ./tools/compile-lint/allowed-warnings.yaml
 [compile-lint-section]: #compile-lint
+[compile-workflow]: ./.github/workflows/compile-configs-task.yml
 [compiling-the-way-ci-does]: #compiling-the-way-ci-does
 [config-and-compile-validation]: #config-and-compile-validation
 [debugging]: #debugging
@@ -809,7 +810,6 @@ On the dashboard's copy, this directory is the `/config` mount of the running `e
 [template-notes]: #template-notes
 [templates]: ./templates/
 [test]: ./test/
-[test-workflow]: ./.github/workflows/test-pull-request.yml
 [verifying-component-knobs]: #verifying-component-knobs
 [vscode-setup]: #vscode-setup
 [waveshare-camera]: #waveshare-esp32-s3-eth-camera
