@@ -1,11 +1,7 @@
 name: Test pull request action
 
-# Source lint plus a change-gated compile test, run on the ptr727/esphome-nonroot image the repo deploys.
-# - template-compile-test builds the example devices, which between them compose every published template, and every deployed device config.
-# - test/easystart.yaml also covers the easystart external component.
-# - Each leg then lints the build it compiled, failing on a compiler warning in this repository's own code.
-# - It also fails on an ESPHome warning that tools/compile-lint/allowed-warnings.yaml does not let through.
-# It costs minutes of esp-idf build, so it runs only when what it covers moves.
+# Source lint plus a change-gated compile test, which compile-configs-task.yml holds.
+# The compile costs minutes of esp-idf build, so it runs here only when what it covers moves.
 # Operational model.
 # - develop takes direct signed commits, where push runs advisory CI.
 # - main is the promoted snapshot, where the develop -> main promotion PR runs the enforced gate.
@@ -42,7 +38,7 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  # Change gate for the compile test, plus the template matrix definition.
+  # Change gate for the compile test.
   # An esp-idf build costs minutes, so gate on what the test covers.
   # An undeterminable diff runs everything.
   changes:
@@ -52,7 +48,6 @@ jobs:
       contents: read
     outputs:
       template-test: ${{ steps.filter.outputs.template-test }}
-      template-configs: ${{ steps.configs.outputs.template-configs }}
 
     steps:
 
@@ -83,119 +78,27 @@ jobs:
           if [[ -z "$FROM" || "$FROM" =~ ^0+$ ]] || ! DIFF=$(git diff --name-only "$FROM" "$AFTER" 2>/dev/null); then
             run_all
           fi
-          WORKFLOW='\.github/workflows/test-pull-request\.yml$'
+          WORKFLOW='\.github/workflows/(test-pull-request|compile-configs-task)\.yml$'
           # The test/ tree hosts the example devices, and test/easystart.yaml compiles easystart/components.
           # A top-level YAML is a deployed device config, compiled alongside the example devices.
-          # A dot-named top-level YAML is tool config rather than a device config, so it triggers no compile, matching the matrix glob below.
+          # Every compile copies secrets._yaml into its secrets.yaml.
+          # A dot-named top-level YAML is tool config rather than a device config, so it triggers no compile, matching the matrix glob in compile-configs-task.yml.
           # The compile lint runs in the same legs, so a change to it reruns them too.
-          if grep -qE "^(templates/|test/|easystart/components/|tools/compile-lint/|[^/.][^/]*\.yaml$|$WORKFLOW)" <<<"$DIFF"; then
+          if grep -qE "^(templates/|test/|easystart/components/|tools/compile-lint/|[^/.][^/]*\.yaml$|secrets\._yaml$|$WORKFLOW)" <<<"$DIFF"; then
             echo "template-test=true" >> "$GITHUB_OUTPUT"
           else
             echo "template-test=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # Build the compile matrix from test/ and the top-level device configs, so a new config is picked up without editing the matrix.
-      # Every device template must be included by an example device, else a new template would go silently untested.
-      # Utility includes are pulled in transitively by the device templates and need no example device.
-      - name: List template test configs step
-        id: configs
-        env:
-          UTILITY: api basic common debug ethernet-sensor logger max17048 min-version ota rgb-led-status secrets temperature time wifi
-        run: |
-          set -Eeuo pipefail
-          missing=()
-          for path in templates/*.yaml; do
-            name="$(basename "$path" .yaml)"
-            case " $UTILITY " in *" $name "*) continue;; esac
-            grep -qE "^[^#]*(!include|file:) +\.\./templates/$name\.yaml" test/*.yaml || missing+=("$name")
-          done
-          if (( ${#missing[@]} > 0 )); then
-            echo "Templates that no example device in test/ includes: ${missing[*]}"
-            exit 1
-          fi
-          # A flashed example device runs on a bench with no Home Assistant and maybe no network, so it must not reboot for lack of either.
-          rebooting=()
-          for path in test/*.yaml; do
-            grep -qE "^  api_reboot_timeout: [\"']?0s[\"']?( *#.*)?\$" "$path" && grep -qE "^  wifi_reboot_timeout: [\"']?0s[\"']?( *#.*)?\$" "$path" || rebooting+=("$path")
-          done
-          if (( ${#rebooting[@]} > 0 )); then
-            echo "Example devices not setting api_reboot_timeout and wifi_reboot_timeout to 0s: ${rebooting[*]}"
-            exit 1
-          fi
-          # A deployed device config compiles too, since its own lambdas and substitutions reach no example device.
-          # The shell glob skips dot-named YAML, which is not a device config.
-          CONFIGS="$(printf '%s\n' test/*.yaml *.yaml | jq -Rsc 'split("\n") | map(select(length > 0))')"
-          echo "Compile matrix: $CONFIGS"
-          echo "template-configs=$CONFIGS" >> "$GITHUB_OUTPUT"
-
-  # Compile every example device, each composing one board template and any overlays it carries, and every deployed device config.
-  # The test/ tree holds the configs, and the Device Builder scan is non-recursive, so they are not listed as devices.
-  # The matrix comes from the changes job, which also enforces that every template is included by an example device.
-  # Turning fail-fast off keeps one broken template from masking the others.
-  template-compile-test:
-    name: Compile ${{ matrix.config }} job
-    runs-on: ubuntu-latest
+  # Lists the configs on every run, and compiles them where the change gate says so.
+  compile-configs:
+    name: Compile configs job
     needs: [ changes ]
-    if: ${{ needs.changes.outputs.template-test == 'true' }}
+    uses: ./.github/workflows/compile-configs-task.yml
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        config: ${{ fromJSON(needs.changes.outputs.template-configs) }}
-
-    steps:
-
-      - name: Checkout code step
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # Templates resolve !secret via templates/secrets.yaml, which re-exports the root secrets.yaml.
-      # The secrets._yaml file supplies the key names.
-      # The encryption key is generated here, so no usable key is committed.
-      - name: Create dummy secrets step
-        run: |
-          set -Eeuo pipefail
-          cp secrets._yaml secrets.yaml
-          key="$(python3 -c 'import base64, os; print(base64.b64encode(os.urandom(32)).decode())')"
-          sed -i "s|REPLACE_WITH_BASE64_32_BYTE_KEY|$key|" secrets.yaml
-
-      # The cache sits at a fixed path, and the log there names the build path, so the lint step finds the build.
-      - name: Compile config step
-        run: |
-          set -Eeuo pipefail
-          cache="$RUNNER_TEMP/esphome-cache"
-          mkdir -p "$cache"
-          chmod -R 0777 "$cache" .
-          docker run --rm --user 1000:1000 \
-            --volume "$PWD":/config \
-            --volume "$cache":/cache \
-            ptr727/esphome-nonroot:latest \
-            bash -c '
-              set -Eeuo pipefail
-              /entrypoint/cache.sh
-              esphome config /config/${{ matrix.config }} > /dev/null
-              esphome compile /config/${{ matrix.config }} 2>&1 | tee /cache/compile.log
-            '
-
-      # Recompile the generated main.cpp syntax-only with stricter warnings, keeping what lands in this repository's code.
-      # ESPHome's own warnings in the compile log are findings too, unless tools/compile-lint/allowed-warnings.yaml lets them through.
-      # A finding annotates its YAML lambda line or component file, and fails the leg, per OPERATIONS.md "Compile Lint".
-      # It runs as the runner's own user, so it can append to the step summary file mounted into the container.
-      - name: Lint compiled code step
-        run: |
-          set -Eeuo pipefail
-          docker run --rm --user "$(id -u):$(id -g)" \
-            --volume "$PWD":/config \
-            --volume "$RUNNER_TEMP/esphome-cache":/cache \
-            --volume "$GITHUB_STEP_SUMMARY":/summary.md \
-            --env PYTHONPATH=/config/tools/compile-lint/src \
-            ptr727/esphome-nonroot:latest \
-            bash -c '
-              set -Eeuo pipefail
-              python3 -m compile_lint --config-root /config --annotate --summary /summary.md --from-log /cache/compile.log
-            '
+    with:
+      compile: ${{ needs.changes.outputs.template-test == 'true' }}
 
   # GitHub Actions does not support required status checks on conditional jobs.
   # A single always-run aggregator gates the merge instead.
@@ -205,7 +108,7 @@ jobs:
   check-workflow-status:
     name: ${{ github.event_name == 'pull_request' && 'Check pull request workflow status job' || 'Check workflow status job' }}
     runs-on: ubuntu-latest
-    needs: [ validate, changes, template-compile-test ]
+    needs: [ validate, changes, compile-configs ]
     if: always()
     steps:
       - name: Check workflow results step
@@ -219,10 +122,8 @@ jobs:
             echo "Job 'changes' did not succeed (${{ needs.changes.result }}); refusing to pass."
             exit 1
           fi
-          # The compile job is skipped when the change gate says nothing it covers moved.
-          # A skip must still pass, and anything else short of success blocks, a cancelled leg included.
-          result="${{ needs.template-compile-test.result }}"
-          if [[ "$result" != "success" && "$result" != "skipped" ]]; then
-            echo "Job 'template-compile-test' did not succeed ($result); refusing to pass."
+          # The call succeeds where the change gate leaves the compile legs skipped, so it never needs to accept a skip.
+          if [[ "${{ needs.compile-configs.result }}" != "success" ]]; then
+            echo "Job 'compile-configs' did not succeed (${{ needs.compile-configs.result }}); refusing to pass."
             exit 1
           fi
