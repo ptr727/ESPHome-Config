@@ -82,7 +82,7 @@ jobs:
           # The test/ tree hosts the example devices, and test/easystart.yaml compiles easystart/components.
           # A top-level YAML is a deployed device config, compiled alongside the example devices.
           # Every compile copies secrets._yaml into its secrets.yaml.
-          # A dot-named top-level YAML is tool config rather than a device config, so it triggers no compile, matching the matrix glob below.
+          # A dot-named top-level YAML is tool config rather than a device config, so it triggers no compile, matching the matrix glob in compile-configs-task.yml.
           # The compile lint runs in the same legs, so a change to it reruns them too.
           if grep -qE "^(templates/|test/|easystart/components/|tools/compile-lint/|[^/.][^/]*\.yaml$|secrets\._yaml$|$WORKFLOW)" <<<"$DIFF"; then
             echo "template-test=true" >> "$GITHUB_OUTPUT"
