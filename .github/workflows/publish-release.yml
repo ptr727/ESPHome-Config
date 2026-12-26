@@ -47,10 +47,24 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
+  # A release compiles every config, with no changed-path filter.
+  compile-configs:
+    name: Compile configs job
+    needs: [plan]
+    if: ${{ needs.plan.outputs.publish == 'true' }}
+    uses: ./.github/workflows/compile-configs-task.yml
+    permissions:
+      contents: read
+    with:
+      compile: true
+
   publish:
     name: Publish project release job
-    needs: [plan, validate]
-    if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
+    needs: [plan, validate, compile-configs]
+    if: >-
+      ${{ needs.plan.outputs.publish == 'true'
+      && needs.validate.result == 'success'
+      && needs.compile-configs.result == 'success' }}
     uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@0755e72aa61ef9622b2e1d635325136ab2bc68e2 # 2.0.1956
     permissions:
       contents: write
