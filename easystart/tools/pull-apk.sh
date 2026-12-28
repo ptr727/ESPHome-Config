@@ -56,7 +56,7 @@ matches=$(adb shell pm list packages | clean | grep -iF -- "$QUERY" || true)
     exit 1
 }
 count=$(printf '%s\n' "$matches" | grep -c .)
-PKG=$(printf '%s\n' "$matches" | head -1)
+PKG=${matches%%$'\n'*}
 [ "$count" -eq 1 ] || echo "note: $count packages match '$QUERY'; using '$PKG'" >&2
 echo "package: $PKG"
 
