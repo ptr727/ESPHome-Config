@@ -62,8 +62,8 @@ echo "package: $PKG"
 
 # Version fields.
 dump=$(adb shell dumpsys package "$PKG" | tr -d '\r')
-VNAME=$(printf '%s\n' "$dump" | grep -m1 'versionName=' | sed 's/.*versionName=//')
-VCODE=$(printf '%s\n' "$dump" | grep -m1 'versionCode=' | sed 's/.*versionCode=\([0-9][0-9]*\).*/\1/')
+VNAME=$(sed -n '/versionName=/{s/.*versionName=//p;q;}' <<<"$dump")
+VCODE=$(sed -n '/versionCode=/{s/.*versionCode=\([0-9][0-9]*\).*/\1/p;q;}' <<<"$dump")
 VNAME=${VNAME:-unknown}
 VCODE=${VCODE:-0}
 echo "version: $VNAME (code $VCODE)"
