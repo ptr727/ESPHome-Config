@@ -295,7 +295,8 @@ My deployed devices use the templates and helpers, and are documented in [DEVICE
 ## Questions or Issues
 
 - For general ESPHome support visit the [ESPHome Discord `#general-support`][discord-dbwxp5r3-link].
-- Only file an [issue][issues-link] if you believe there is a bug in a [template][templates] or one of my projects.
+- This repository takes bug reports only. File an [issue][issues-link] for a bug in a [template][templates] or one of my projects.
+- See [`CONTRIBUTING.md`][contributing] for what a report needs.
 
 ## Debugging
 
@@ -361,6 +362,7 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [apollo-plt-1b]: ./templates/apollo-plt-1b.yaml
 [basic]: ./templates/basic.yaml
 [common]: ./templates/common.yaml
+[contributing]: ./CONTRIBUTING.md
 [debug]: ./templates/debug.yaml
 [devices]: ./DEVICES.md
 [easystart]: ./easystart/
