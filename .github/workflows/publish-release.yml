@@ -5,8 +5,7 @@ name: Publish project release action
 on:
   workflow_dispatch:
 
-# A publish is a deliberate dispatch, so runs serialize per ref and queue rather than cancel.
-# That leaves no run with a half-created GitHub release.
+# GOVERNANCE.md "Workflow YAML Conventions" Concurrency exception (2).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
