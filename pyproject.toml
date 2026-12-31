@@ -41,5 +41,6 @@ reportUnnecessaryTypeIgnoreComment = "error"
 pythonVersion = "3.13"
 
 [tool.pytest.ini_options]
+tmp_path_retention_policy = "failed"
 testpaths = ["tests"]
 addopts = ["--cov=easystart_monitor", "--cov=compile_lint"]
