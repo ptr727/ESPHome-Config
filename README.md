@@ -285,7 +285,7 @@ My deployed devices use the templates and helpers, and are documented in [DEVICE
 ## Usage
 
 - The standard [ESPHome][docker-hub-esphome-link] container does not support running as non-root. For non-root operation, deploy a container image that supports it.
-- Set directory permissions:
+- Set directory permissions, replacing `nonroot:users` with the user and group the container runs as:
   - `sudo chown -R nonroot:users <esphome-data-dir>`
   - `sudo chmod -R ug=rwx,o=rx <esphome-data-dir>`
 - Clone Git repository in ESPHome config folder, or copy files.
