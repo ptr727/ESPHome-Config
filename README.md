@@ -15,6 +15,8 @@ ESPHome configuration templates and projects.
 
 ### Releases <!-- omit from toc -->
 
+Releases ship on demand.
+
 [![GitHub Release][github-release-shield]][releases-link]\
 [![GitHub Pre-Release][github-prerelease-shield]][releases-link]
 
@@ -282,7 +284,7 @@ My deployed devices use the templates and helpers, and are documented in [DEVICE
 
 ## Usage
 
-- The standard [ESPHome][docker-hub-esphome-link] container does not support running as non-root. Deploy the [ESPHome-NonRoot][github-ptr727-esphome-nonroot-link] container for non-root operation if desired.
+- The standard [ESPHome][docker-hub-esphome-link] container does not support running as non-root. For non-root operation, deploy a container image that supports it.
 - Set directory permissions:
   - `sudo chown -R nonroot:users <esphome-data-dir>`
   - `sudo chmod -R ug=rwx,o=rx <esphome-data-dir>`
@@ -319,8 +321,10 @@ The third-party tools, libraries, and actions this project depends on.
 - [GitHub Actions][github-actions-link]: CI and automation runner.
 - [GitHub Copilot][github-copilot-link]: AI coding assistant and code reviewer.
 - [GitHub Dependabot][github-dependabot-link]: Dependency update bot.
+- [jq][jq-link]: JSON processor.
 - [markdownlint-cli2][markdownlint-cli2-link]: Markdown linter.
 - [Nerdbank.GitVersioning][nerdbank-gitversioning-link]: Version computation from git height.
+- [pre-commit][pre-commit-link]: Git hook manager.
 - [pyright][pyright-link]: Static type checker for Python.
 - [pytest][pytest-link]: Test framework for Python.
 - [pytest-cov][pytest-cov-link]: Coverage plugin for pytest.
@@ -457,7 +461,6 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [github-esphome-network-util-link]: https://github.com/esphome/esphome/blob/dev/esphome/components/network/util.h
 [github-konnected-io-konnected-esphome-link]: https://github.com/konnected-io/konnected-esphome/blob/master/garage-door-GDOv2-Q.yaml
 [github-m5stack-esphome-yaml-link]: https://github.com/m5stack/esphome-yaml
-[github-ptr727-esphome-nonroot-link]: https://github.com/ptr727/ESPHome-NonRoot
 [github-smarthomeshop-ceilsense-link]: https://github.com/smarthomeshop/ceilsense/blob/main/ceilsense-v1/ceilsense-complete-wifi-ld2412.yaml
 [gl-inet-products-gl-s10-link]: https://www.gl-inet.com/products/gl-s10/
 [heltec-project-l76-gnss-module-link]: https://heltec.org/project/l76-gnss-module/
@@ -465,6 +468,7 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [home-assistant-blog-2023-link]: https://www.home-assistant.io/blog/2023/11/06/removal-of-myq-integration/
 [improv-wifi-link]: https://www.improv-wifi.com/
 [itead-product-sonoff-th-link]: https://itead.cc/product/sonoff-th/
+[jq-link]: https://jqlang.org/
 [kincony-esp32-sd-card-rtc-ds3231-link]: https://www.kincony.com/esp32-sd-card-rtc-ds3231.html
 [konnected-products-smart-garage-door-opener-blaq-myq-alternative-link]: https://konnected.io/products/smart-garage-door-opener-blaq-myq-alternative
 [m5stack-docs-cores3-link]: https://docs.m5stack.com/en/core/CoreS3
@@ -475,6 +479,7 @@ Licensed under the MIT License. See [LICENSE][license] for details.
 [microair-link]: https://www.microair.net
 [nerdbank-gitversioning-link]: https://github.com/dotnet/Nerdbank.GitVersioning
 [platformio-esp32-s3-devkitc-link]: https://docs.platformio.org/en/latest/boards/espressif32/esp32-s3-devkitc-1.html
+[pre-commit-link]: https://pre-commit.com/
 [pyright-link]: https://github.com/microsoft/pyright
 [pytest-cov-link]: https://github.com/pytest-dev/pytest-cov
 [pytest-link]: https://docs.pytest.org/
