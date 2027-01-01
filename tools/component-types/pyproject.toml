@@ -5,7 +5,7 @@
 name = "component-types"
 version = "0.0.0"
 requires-python = ">=3.13"
-dependencies = ["esphome>=2026.12.2", "pyright"]
+dependencies = ["esphome>=2026.12.3", "pyright"]
 
 [tool.uv]
 # Intel macOS is left out, since the pins of esphome conflict there.
